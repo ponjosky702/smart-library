@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ tr('Кітапты өзгерту', 'Редактирование книги') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>✏️ {{ tr('Кітапты өзгерту', 'Редактирование книги') }}</h1>
+    <a class="btn btn-light" href="{{ url_for('books') }}">← {{ tr('Кітаптар қоры', 'Книжный фонд') }}</a>
+</div>
+
+<form method="post" class="panel form-grid">
+    {{ csrf_field() }}
+    <div class="field full">
+        <label for="b-title">{{ tr('Кітап атауы', 'Название книги') }} *</label>
+        <input type="text" id="b-title" name="title" value="{{ book.title }}" maxlength="300" required>
+    </div>
+    <div class="field">
+        <label for="b-author">{{ tr('Авторы', 'Автор') }}</label>
+        <input type="text" id="b-author" name="author" value="{{ book.author or '' }}" maxlength="200">
+    </div>
+    <div class="field">
+        <label for="b-category">{{ tr('Санаты / пәні', 'Категория / предмет') }}</label>
+        <input type="text" id="b-category" name="category" value="{{ book.category or '' }}" maxlength="100" list="categoryList">
+        <datalist id="categoryList">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+    </div>
+    <div class="field">
+        <label for="b-year">{{ tr('Шыққан жылы', 'Год издания') }}</label>
+        <input type="number" id="b-year" name="year" value="{{ book.year or '' }}" min="1000" max="{{ today.year + 1 }}">
+    </div>
+    <div class="field">
+        <label for="b-qty">{{ tr('Дана саны', 'Количество экземпляров') }} *</label>
+        <input type="number" id="b-qty" name="quantity" value="{{ book.quantity }}" min="{{ [1, book.on_loan]|max }}" max="10000" required>
+        {% if book.on_loan %}<div class="hint">{{ tr('Қазір оқырмандарда', 'Сейчас у читателей') }}: {{ book.on_loan }}</div>{% endif %}
+    </div>
+    <div class="form-actions full">
+        <button type="submit">💾 {{ tr('Сақтау', 'Сохранить') }}</button>
+        <a class="btn btn-secondary" href="{{ url_for('books') }}">{{ tr('Болдырмау', 'Отмена') }}</a>
+    </div>
+</form>
+{% endblock %}

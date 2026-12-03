@@ -1,0 +1,89 @@
+{% macro pagination(pg, endpoint) -%}
+    {% if pg.pages > 1 %}
+    <nav class="pagination" aria-label="pagination">
+        {% set args = request.args.to_dict() %}
+        {% if pg.page > 1 %}
+            {% set _ = args.update({'page': pg.page - 1}) %}
+            <a href="{{ url_for(endpoint, **args) }}">← {{ tr('Алдыңғы', 'Назад') }}</a>
+        {% endif %}
+        {% for p in range(1, pg.pages + 1) %}
+            {% if p == pg.page %}
+                <span class="current">{{ p }}</span>
+            {% elif p == 1 or p == pg.pages or (p - pg.page)|abs <= 2 %}
+                {% set _ = args.update({'page': p}) %}
+                <a href="{{ url_for(endpoint, **args) }}">{{ p }}</a>
+            {% elif (p - pg.page)|abs == 3 %}
+                <span class="info">…</span>
+            {% endif %}
+        {% endfor %}
+        {% if pg.page < pg.pages %}
+            {% set _ = args.update({'page': pg.page + 1}) %}
+            <a href="{{ url_for(endpoint, **args) }}">{{ tr('Келесі', 'Далее') }} →</a>
+        {% endif %}
+        <span class="info">{{ tr('Барлығы', 'Всего') }}: {{ pg.total }}</span>
+    </nav>
+    {% endif %}
+{%- endmacro %}
+
+{% macro stars(rating) -%}
+    {%- if rating -%}
+        {%- set full = rating|round|int -%}
+        <span class="stars" title="{{ rating }}/5">{% for i in range(full) %}★{% endfor %}{% for i in range(5 - full) %}☆{% endfor %}</span>
+    {%- endif -%}
+{%- endmacro %}
+
+{% macro availability(book) -%}
+    {% set free = book.quantity - book.on_loan %}
+    {% if free > 0 %}
+        <span class="badge badge-green">{{ tr('Қолда бар', 'В наличии') }}: {{ free }}/{{ book.quantity }}</span>
+    {% else %}
+        <span class="badge badge-red">{{ tr('Барлығы берілген', 'Все выданы') }}</span>
+    {% endif %}
+{%- endmacro %}
+
+{% macro reader_fields(form, with_password=True, password_required=True, show_confirm=False) -%}
+    <div class="field">
+        <label for="f-name">{{ tr('Аты-жөні', 'ФИО') }} *</label>
+        <input type="text" id="f-name" name="name" value="{{ form.name or '' }}" maxlength="150" required>
+    </div>
+    <div class="field">
+        <label for="f-type">{{ tr('Оқырман түрі', 'Тип читателя') }}</label>
+        <select id="f-type" name="reader_type">
+            {% for value in READER_TYPES %}
+                <option value="{{ value }}" {{ 'selected' if form.reader_type == value }}>{{ reader_type_label(value) }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label for="f-group">{{ tr('Тобы / бөлімі (ПЦК)', 'Группа / отдел (ПЦК)') }}</label>
+        <input type="text" id="f-group" name="group_name" value="{{ form.group_name or '' }}" maxlength="100">
+    </div>
+    <div class="field">
+        <label for="f-phone">{{ tr('Телефон', 'Телефон') }}</label>
+        <input type="tel" id="f-phone" name="phone" value="{{ form.phone or '' }}" maxlength="20" placeholder="+7 700 000 00 00">
+    </div>
+    <div class="field">
+        <label for="f-username">{{ tr('Логин', 'Логин') }} *</label>
+        <input type="text" id="f-username" name="username" value="{{ form.username or '' }}"
+               pattern="[A-Za-z0-9_.\-]{3,32}" maxlength="32" autocomplete="username" required>
+        <div class="hint">{{ tr('Латын әріптері, сандар, «.», «_», «-»', 'Латинские буквы, цифры, «.», «_», «-»') }}</div>
+    </div>
+    {% if with_password %}
+    <div class="field">
+        <label for="f-password">{{ tr('Құпиясөз', 'Пароль') }}{{ ' *' if password_required }}</label>
+        <input type="password" id="f-password" name="password" minlength="8" maxlength="128"
+               autocomplete="new-password" {{ 'required' if password_required }}>
+        <div class="hint">
+            {% if password_required %}{{ tr('Кемінде 8 таңба', 'Не менее 8 символов') }}
+            {% else %}{{ tr('Өзгерту үшін ғана толтырыңыз', 'Заполните, только чтобы сменить') }}{% endif %}
+        </div>
+    </div>
+    {% if show_confirm %}
+    <div class="field">
+        <label for="f-password2">{{ tr('Құпиясөзді қайталаңыз', 'Повторите пароль') }} *</label>
+        <input type="password" id="f-password2" name="password_confirm" minlength="8" maxlength="128"
+               autocomplete="new-password" required>
+    </div>
+    {% endif %}
+    {% endif %}
+{%- endmacro %}

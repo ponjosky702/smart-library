@@ -1,0 +1,29 @@
+{% extends "auth_base.html" %}
+{% block title %}{{ tr('Оқырман кіруі', 'Вход для читателя') }}{% endblock %}
+{% block content %}
+<h1>📖 Smart Library</h1>
+<p class="subtitle">{{ tr('Оқырманның жеке кабинетіне кіру', 'Вход в личный кабинет читателя') }}</p>
+
+{% if error %}<div class="flash flash-error">{{ error }}</div>{% endif %}
+
+<form method="post">
+    {{ csrf_field() }}
+    <div class="field">
+        <label for="username">{{ tr('Логин', 'Логин') }}</label>
+        <input type="text" id="username" name="username" autocomplete="username" required autofocus>
+    </div>
+    <div class="field">
+        <label for="password">{{ tr('Құпиясөз', 'Пароль') }}</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+    </div>
+    <button type="submit" class="btn-teal btn-block">{{ tr('Кіру', 'Войти') }}</button>
+</form>
+
+<p class="small muted center">{{ tr('Құпиясөзді ұмытсаңыз, кітапханашыға хабарласыңыз — ол жаңа құпиясөз береді.', 'Забыли пароль? Обратитесь к библиотекарю — он установит новый.') }}</p>
+
+<div class="auth-links">
+    {{ tr('Аккаунтыңыз жоқ па?', 'Нет аккаунта?') }}
+    <a href="{{ url_for('reader_register') }}">{{ tr('Тіркелу', 'Зарегистрироваться') }}</a>
+    <br><a href="{{ url_for('welcome') }}">← {{ tr('Басты бет', 'На главную') }}</a>
+</div>
+{% endblock %}

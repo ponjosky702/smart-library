@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block title %}{{ tr('Беру / қайтару', 'Выдача / возврат') }}{% endblock %}
+{% block content %}
+<h1>⇄ {{ tr('Кітап беру / қайтару', 'Выдача / возврат книг') }}</h1>
+
+<div class="grid-2">
+    <section class="panel">
+        <h2>▣ {{ tr('QR-код немесе кітап ID бойынша табу', 'Найти по QR-коду или ID книги') }}</h2>
+        <form id="lookupForm" class="actions" autocomplete="off">
+            <input type="text" id="lookupInput" style="flex:1 1 180px; width:auto"
+                   placeholder="{{ tr('Кітап ID немесе QR сканер', 'ID книги или QR-сканер') }}">
+            <button type="submit">{{ tr('Табу', 'Найти') }}</button>
+        </form>
+        <div class="actions" style="margin-top:10px">
+            <button type="button" class="btn-teal" id="startScan">📷 {{ tr('Камераны қосу', 'Включить камеру') }}</button>
+            <button type="button" class="btn-secondary" id="stopScan" hidden>■ {{ tr('Тоқтату', 'Остановить') }}</button>
+        </div>
+        <p class="scan-status" id="scanStatus"></p>
+        <div id="qrReader"></div>
+        <div id="scanResult" class="scan-result" hidden></div>
+        <p class="hint">{{ tr('Камера тек осы компьютерде (localhost) немесе HTTPS арқылы жұмыс істейді. USB QR-сканерді жоғарыдағы өріске қолдануға болады.', 'Камера работает только на этом компьютере (localhost) или через HTTPS. USB QR-сканер можно использовать в поле выше.') }}</p>
+    </section>
+
+    <section class="panel">
+        <h2>📤 {{ tr('Кітап беру', 'Выдать книгу') }}</h2>
+        {% if books and readers %}
+        <form method="post" class="form-stack">
+            {{ csrf_field() }}
+            <div class="field">
+                <label for="bookSelect">{{ tr('Кітап', 'Книга') }}</label>
+                <select name="book_id" id="bookSelect" required>
+                    <option value="">— {{ tr('кітапты таңдаңыз', 'выберите книгу') }} —</option>
+                    {% for b in books %}
+                        {% set free = b.quantity - b.on_loan %}
+                        <option value="{{ b.id }}" {{ 'selected' if selected_book_id == b.id }} {{ 'disabled' if free <= 0 }}>
+                            #{{ b.id }} {{ b.title }}{% if b.author %} — {{ b.author }}{% endif %} ({{ tr('қолда', 'в наличии') }}: {{ free }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="readerSearch">{{ tr('Оқырман', 'Читатель') }}</label>
+                <input type="search" id="readerSearch" placeholder="🔍 {{ tr('Тізімді сүзу...', 'Фильтр списка...') }}" style="margin-bottom:6px">
+                <select name="reader_id" id="readerSelect" required size="5">
+                    {% for r in readers %}
+                        <option value="{{ r.id }}">{{ r.name }}{% if r.group_name %} — {{ r.group_name }}{% endif %}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="dueDate">{{ tr('Қайтару күні', 'Дата возврата') }}</label>
+                <input type="date" id="dueDate" name="due_date" value="{{ default_due }}"
+                       min="{{ today.isoformat() }}" max="{{ max_due }}" required>
+            </div>
+            <button type="submit" class="btn-block">📤 {{ tr('Беру', 'Выдать') }}</button>
+        </form>
+        {% else %}
+            <p class="muted">{{ tr('Алдымен кітап пен белсенді оқырман тіркеңіз.', 'Сначала добавьте книги и активных читателей.') }}</p>
+        {% endif %}
+    </section>
+</div>
+
+<h2>📚 {{ tr('Оқырмандардағы кітаптар', 'Книги у читателей') }} ({{ loans|length }})</h2>
+<form method="get" class="toolbar">
+    <input type="search" name="q" value="{{ q }}" placeholder="🔍 {{ tr('Кітап, оқырман немесе топ', 'Книга, читатель или группа') }}">
+    <label class="check"><input type="checkbox" name="show" value="overdue" {{ 'checked' if show == 'overdue' }}> {{ tr('Тек мерзімі өткендер', 'Только просроченные') }}</label>
+    <button type="submit">{{ tr('Іздеу', 'Найти') }}</button>
+    {% if q or show %}<a class="btn btn-secondary" href="{{ url_for('loans') }}">✖</a>{% endif %}
+</form>
+
+<div class="tablewrap">
+<table>
+    <thead><tr>
+        <th>{{ tr('Кітап', 'Книга') }}</th><th>{{ tr('Оқырман', 'Читатель') }}</th>
+        <th>{{ tr('Берілген', 'Выдана') }}</th><th>{{ tr('Мерзімі', 'Срок') }}</th><th>{{ tr('Әрекет', 'Действия') }}</th>
+    </tr></thead>
+    <tbody>
+    {% for x in loans %}
+    <tr class="{{ 'late' if x.is_overdue }}">
+        <td class="cell-title">{{ x.title }}</td>
+        <td>
+            <a href="{{ url_for('edit_reader', reader_id=x.reader_id) }}">{{ x.name }}</a>
+            <div class="small muted">{{ x.group_name or '' }}{% if x.phone %} · {{ x.phone }}{% endif %}</div>
+        </td>
+        <td>{{ x.issued_on|fdate }}</td>
+        <td>
+            {{ x.due_date|fdate }}
+            {% if x.is_overdue %}<br><span class="badge badge-red">{{ tr('Мерзімі өткен', 'Просрочена') }}</span>{% endif %}
+        </td>
+        <td>
+            <div class="actions">
+                <form method="post" action="{{ url_for('extend_loan', loan_id=x.id) }}">
+                    {{ csrf_field() }}<button class="btn-light btn-sm" title="{{ tr('Мерзімді ұзарту', 'Продлить срок') }}">⏩ +{{ extend_days }} {{ tr('күн', 'дн.') }}</button>
+                </form>
+                <form method="post" action="{{ url_for('return_book', loan_id=x.id) }}">
+                    {{ csrf_field() }}<button class="btn-success btn-sm">✓ {{ tr('Қайтарылды', 'Вернуть') }}</button>
+                </form>
+            </div>
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="muted">{{ tr('Оқырмандарда кітап жоқ', 'Книг у читателей нет') }}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+(function () {
+    const T = {
+        notLoaded: {{ tr('QR кітапханасы жүктелмеді (интернетті тексеріңіз). Кітап ID-ін қолмен енгізіңіз.', 'Библиотека QR не загрузилась (проверьте интернет). Введите ID книги вручную.')|tojson }},
+        starting: {{ tr('Камера қосылуда...', 'Камера включается...')|tojson }},
+        ready: {{ tr('QR-кодты камераға көрсетіңіз.', 'Покажите QR-код камере.')|tojson }},
+        stopped: {{ tr('Камера тоқтатылды.', 'Камера остановлена.')|tojson }},
+        wrong: {{ tr('Бұл Smart Library QR-коды емес.', 'Это не QR-код Smart Library.')|tojson }},
+        searching: {{ tr('Кітап ізделуде...', 'Поиск книги...')|tojson }},
+        camError: {{ tr('Камера қатесі', 'Ошибка камеры')|tojson }},
+        free: {{ tr('Қолда бар', 'В наличии')|tojson }},
+        onLoan: {{ tr('Бұл кітап кімде:', 'У кого эта книга:')|tojson }},
+        noLoans: {{ tr('Бұл кітап қазір ешкімге берілмеген.', 'Эта книга сейчас никому не выдана.')|tojson }},
+        returnBtn: {{ tr('Қайтарылды', 'Вернуть')|tojson }},
+        overdue: {{ tr('мерзімі өткен', 'просрочена')|tojson }},
+        due: {{ tr('мерзімі', 'срок')|tojson }},
+        selected: {{ tr('Кітап беру формасында таңдалды.', 'Выбрана в форме выдачи.')|tojson }},
+        error: {{ tr('Қате', 'Ошибка')|tojson }}
+    };
+    const csrf = document.querySelector('meta[name="csrf-token"]').content;
+    const statusEl = document.getElementById("scanStatus");
+    const resultEl = document.getElementById("scanResult");
+    const startBtn = document.getElementById("startScan");
+    const stopBtn = document.getElementById("stopScan");
+    let scanner = null;
+
+    function el(tag, text, cls) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text;
+        if (cls) node.className = cls;
+        return node;
+    }
+
+    function parseBookId(text) {
+        text = (text || "").trim();
+        const m = text.match(/^SMARTLIBRARY:BOOK:(\d+)$/i) || text.match(/^#?(\d+)$/);
+        return m ? m[1] : null;
+    }
+
+    async function lookup(bookId) {
+        statusEl.textContent = T.searching;
+        resultEl.hidden = true;
+        try {
+            const response = await fetch("/api/books/" + encodeURIComponent(bookId), {headers: {"Accept": "application/json"}});
+            const data = await response.json();
+            if (!data.found) { statusEl.textContent = data.message; return; }
+            statusEl.textContent = "";
+            resultEl.replaceChildren();
+            resultEl.append(el("h3", "#" + data.id + " " + data.title));
+            if (data.author) resultEl.append(el("div", data.author, "small muted"));
+            resultEl.append(el("p", T.free + ": " + data.available));
+
+            const select = document.getElementById("bookSelect");
+            if (select && data.available > 0) {
+                select.value = String(data.id);
+                resultEl.append(el("p", "✓ " + T.selected, "small"));
+            }
+            if (data.loans.length) {
+                resultEl.append(el("b", T.onLoan));
+                data.loans.forEach(function (loan) {
+                    const row = el("div", undefined, "actions");
+                    row.style.margin = "8px 0";
+                    const info = el("span", loan.reader + (loan.group ? " (" + loan.group + ")" : "") +
+                        " — " + T.due + " " + loan.due_date + (loan.overdue ? " ⚠ " + T.overdue : ""));
+                    const form = el("form");
+                    form.method = "post";
+                    form.action = loan.return_url;
+                    const token = el("input"); token.type = "hidden"; token.name = "csrf_token"; token.value = csrf;
+                    const button = el("button", "✓ " + T.returnBtn, "btn-success btn-sm");
+                    form.append(token, button);
+                    row.append(info, form);
+                    resultEl.append(row);
+                });
+            } else {
+                resultEl.append(el("p", T.noLoans, "muted"));
+            }
+            resultEl.hidden = false;
+        } catch (error) {
+            statusEl.textContent = T.error + ": " + error;
+        }
+    }
+
+    document.getElementById("lookupForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        const input = document.getElementById("lookupInput");
+        const id = parseBookId(input.value);
+        if (!id) { statusEl.textContent = T.wrong; return; }
+        lookup(id);
+        input.select();
+    });
+
+    async function stopScanner() {
+        if (scanner) {
+            try { await scanner.stop(); } catch (e) {}
+            scanner = null;
+        }
+        startBtn.hidden = false;
+        stopBtn.hidden = true;
+    }
+
+    startBtn.addEventListener("click", async function () {
+        if (!window.Html5Qrcode) { statusEl.textContent = T.notLoaded; return; }
+        if (scanner) return;
+        scanner = new Html5Qrcode("qrReader");
+        statusEl.textContent = T.starting;
+        try {
+            await scanner.start({facingMode: "environment"}, {fps: 10, qrbox: {width: 220, height: 220}},
+                async function (decodedText) {
+                    const id = parseBookId(decodedText);
+                    if (!id) { statusEl.textContent = T.wrong; return; }
+                    await stopScanner();
+                    lookup(id);
+                }, function () {});
+            startBtn.hidden = true;
+            stopBtn.hidden = false;
+            statusEl.textContent = T.ready;
+        } catch (error) {
+            scanner = null;
+            statusEl.textContent = T.camError + ": " + error;
+        }
+    });
+
+    stopBtn.addEventListener("click", async function () {
+        await stopScanner();
+        statusEl.textContent = T.stopped;
+    });
+
+    // Оқырмандар тізімін сүзу / фильтр читателей
+    const search = document.getElementById("readerSearch");
+    const readerSelect = document.getElementById("readerSelect");
+    if (search && readerSelect) {
+        search.addEventListener("input", function () {
+            const q = search.value.trim().toLowerCase();
+            let firstVisible = null;
+            Array.from(readerSelect.options).forEach(function (option) {
+                const show = !q || option.textContent.toLowerCase().includes(q);
+                option.hidden = !show;
+                if (show && !firstVisible) firstVisible = option;
+            });
+            if (firstVisible && readerSelect.selectedOptions[0] && readerSelect.selectedOptions[0].hidden) {
+                firstVisible.selected = true;
+            }
+        });
+    }
+})();
+</script>
+{% endblock %}

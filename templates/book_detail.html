@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "macros.html" import stars, availability with context %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>📘 {{ book.title }}</h1>
+    <a class="btn btn-light" href="{{ url_for('catalog') }}">← {{ tr('Каталог', 'Каталог') }}</a>
+</div>
+
+<div class="grid-2">
+    <section class="panel">
+        <h2>{{ tr('Кітап туралы', 'О книге') }}</h2>
+        <table>
+            <tr><th>{{ tr('Авторы', 'Автор') }}</th><td>{{ book.author or '—' }}</td></tr>
+            <tr><th>{{ tr('Санаты / пәні', 'Категория / предмет') }}</th><td>{{ book.category or '—' }}</td></tr>
+            <tr><th>{{ tr('Шыққан жылы', 'Год издания') }}</th><td>{{ book.year or '—' }}</td></tr>
+            <tr><th>{{ tr('Қолда бар', 'Наличие') }}</th><td>{{ availability(book) }}</td></tr>
+            <tr><th>{{ tr('Рейтинг', 'Рейтинг') }}</th>
+                <td>{% if book.review_count %}{{ stars(book.avg_rating) }} {{ book.avg_rating }} / 5 ({{ book.review_count }}){% else %}—{% endif %}</td></tr>
+        </table>
+        <div class="form-actions">
+            {% if book.pdf_file %}
+                <a class="btn btn-teal" href="{{ url_for('view_book_pdf', book_id=book.id) }}" target="_blank" rel="noopener">📖 {{ tr('PDF оқу', 'Читать PDF') }}</a>
+                <a class="btn btn-light" href="{{ url_for('download_book_pdf', book_id=book.id) }}">⬇ {{ tr('Жүктеп алу', 'Скачать') }}</a>
+            {% else %}
+                <span class="muted small">{{ tr('Электронды нұсқасы жоқ — кітапты кітапханадан алуға болады.', 'Электронной версии нет — книгу можно взять в библиотеке.') }}</span>
+            {% endif %}
+            {% if current_role == 'admin' %}
+                <a class="btn btn-light" href="{{ url_for('edit_book', book_id=book.id) }}">✏️ {{ tr('Өзгерту', 'Изменить') }}</a>
+                <a class="btn" href="{{ url_for('loans', book_id=book.id) }}">⇄ {{ tr('Беру', 'Выдать') }}</a>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>⭐ {{ tr('Пікірлер', 'Отзывы') }}</h2>
+        {% if can_review %}
+            <form method="post" action="{{ url_for('review_book', book_id=book.id) }}" class="form-stack">
+                {{ csrf_field() }}
+                <div class="field">
+                    <label>{{ tr('Сіздің бағаңыз', 'Ваша оценка') }}</label>
+                    <div class="rating-input">
+                        {% for i in range(5, 0, -1) %}
+                            <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" {{ 'checked' if my_review and my_review.rating == i }} required>
+                            <label for="star{{ i }}" title="{{ i }}">★</label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="comment">{{ tr('Пікіріңіз', 'Ваш отзыв') }}</label>
+                    <textarea id="comment" name="comment" rows="3" maxlength="1000">{{ my_review.comment if my_review and my_review.comment else '' }}</textarea>
+                </div>
+                <button type="submit">💬 {{ tr('Сақтау', 'Сохранить') }}</button>
+            </form>
+        {% elif current_role == 'reader' %}
+            <p class="small muted">{{ tr('Пікірді кітапты кітапханадан алғаннан кейін қалдыруға болады.', 'Оставить отзыв можно после того, как вы возьмёте книгу в библиотеке.') }}</p>
+        {% endif %}
+
+        {% for r in reviews %}
+            <div class="review">
+                <b>{{ r.reader_name }}</b> {{ stars(r.rating) }}
+                <span class="small muted">· {{ r.created_at|fdate }}</span>
+                {% if r.comment %}<div class="review-text">{{ r.comment }}</div>{% endif %}
+            </div>
+        {% else %}
+            <p class="muted">{{ tr('Әзірге пікір жоқ.', 'Отзывов пока нет.') }}</p>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}

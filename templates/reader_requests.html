@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ tr('Тіркелу өтінімдері', 'Заявки на регистрацию') }}{% endblock %}
+{% block content %}
+<h1>📋 {{ tr('Тіркелу өтінімдері', 'Заявки на регистрацию') }}</h1>
+<p class="muted">{{ tr('Мақұлдауды күтіп тұрған оқырмандар. Мақұлданғаннан кейін олар жүйеге кіре алады.', 'Читатели, ожидающие подтверждения. После подтверждения они смогут войти.') }}</p>
+
+<div class="tablewrap">
+<table>
+    <thead><tr>
+        <th>{{ tr('Аты-жөні', 'ФИО') }}</th><th>{{ tr('Түрі', 'Тип') }}</th>
+        <th>{{ tr('Тобы / бөлімі', 'Группа / отдел') }}</th><th>{{ tr('Телефон', 'Телефон') }}</th>
+        <th>{{ tr('Логин', 'Логин') }}</th><th>{{ tr('Күні', 'Дата') }}</th><th>{{ tr('Шешім', 'Решение') }}</th>
+    </tr></thead>
+    <tbody>
+    {% for r in readers %}
+    <tr>
+        <td class="cell-title">{{ r.name }}</td>
+        <td>{{ reader_type_label(r.reader_type) }}</td>
+        <td>{{ r.group_name or '—' }}</td>
+        <td class="nowrap">{{ r.phone or '—' }}</td>
+        <td>{{ r.username }}</td>
+        <td>{{ r.created_at|fdate }}</td>
+        <td>
+            <div class="actions">
+                <form method="post" action="{{ url_for('approve_reader', reader_id=r.id) }}">
+                    {{ csrf_field() }}<button class="btn-success btn-sm">✓ {{ tr('Мақұлдау', 'Подтвердить') }}</button>
+                </form>
+                <form method="post" action="{{ url_for('reject_reader', reader_id=r.id) }}"
+                      data-confirm="{{ tr('Өтінімді қабылдамау керек пе?', 'Отклонить заявку?') }}">
+                    {{ csrf_field() }}<button class="btn-danger btn-sm">✖ {{ tr('Қабылдамау', 'Отклонить') }}</button>
+                </form>
+            </div>
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="muted">✅ {{ tr('Жаңа өтінім жоқ.', 'Новых заявок нет.') }}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

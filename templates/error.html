@@ -1,0 +1,8 @@
+{% extends "auth_base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<p class="error-code">{{ code }}</p>
+<h1>{{ title }}</h1>
+<p class="subtitle">{{ text }}</p>
+<a class="btn btn-block" href="{{ url_for('index') }}">← {{ tr('Басты бетке оралу', 'Вернуться на главную') }}</a>
+{% endblock %}

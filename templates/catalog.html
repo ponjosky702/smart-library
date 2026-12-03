@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "macros.html" import pagination, stars, availability with context %}
+{% block title %}{{ tr('Кітаптар каталогы', 'Каталог книг') }}{% endblock %}
+{% block content %}
+<h1>🔎 {{ tr('Кітаптар каталогы', 'Каталог книг') }}</h1>
+
+<form method="get" class="toolbar">
+    <input type="search" name="q" value="{{ q }}" placeholder="🔍 {{ tr('Атауы, авторы немесе пәні', 'Название, автор или предмет') }}">
+    <select name="category">
+        <option value="">{{ tr('Барлық санаттар', 'Все категории') }}</option>
+        {% for c in categories %}<option value="{{ c }}" {{ 'selected' if c == category }}>{{ c }}</option>{% endfor %}
+    </select>
+    <label class="check"><input type="checkbox" name="pdf" value="1" {{ 'checked' if only_pdf }}> {{ tr('Тек электронды (PDF)', 'Только электронные (PDF)') }}</label>
+    <button type="submit">{{ tr('Іздеу', 'Найти') }}</button>
+    {% if q or category or only_pdf %}<a class="btn btn-secondary" href="{{ url_for('catalog') }}">✖</a>{% endif %}
+</form>
+
+<div class="book-grid">
+    {% for b in books %}
+    <article class="book-card">
+        <h3><a href="{{ url_for('book_detail', book_id=b.id) }}">{{ b.title }}</a></h3>
+        <div class="meta">{{ b.author or tr('Авторы көрсетілмеген', 'Автор не указан') }}{% if b.year %} · {{ b.year }}{% endif %}</div>
+        {% if b.category %}<div class="meta">🏷 {{ b.category }}</div>{% endif %}
+        {% if b.review_count %}<div>{{ stars(b.avg_rating) }} <span class="small muted">{{ b.avg_rating }} ({{ b.review_count }})</span></div>{% endif %}
+        <div class="foot">
+            {{ availability(b) }}
+            {% if b.pdf_file %}
+                <a class="btn btn-teal btn-sm" href="{{ url_for('view_book_pdf', book_id=b.id) }}" target="_blank" rel="noopener">📖 {{ tr('Оқу', 'Читать') }}</a>
+            {% endif %}
+        </div>
+    </article>
+    {% else %}
+    <p class="muted">{{ tr('Кітап табылмады. Іздеу сөзін өзгертіп көріңіз.', 'Книги не найдены. Попробуйте изменить запрос.') }}</p>
+    {% endfor %}
+</div>
+{{ pagination(pg, 'catalog') }}
+{% endblock %}

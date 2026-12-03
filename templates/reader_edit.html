@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "macros.html" import reader_fields with context %}
+{% block title %}{{ reader.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>👤 {{ reader.name }}</h1>
+    <a class="btn btn-light" href="{{ url_for('readers') }}">← {{ tr('Оқырмандар', 'Читатели') }}</a>
+</div>
+
+<form method="post" class="panel form-grid">
+    {{ csrf_field() }}
+    {{ reader_fields(reader, password_required=False) }}
+    <div class="field">
+        <label for="f-status">{{ tr('Аккаунт мәртебесі', 'Статус аккаунта') }}</label>
+        <select id="f-status" name="account_status">
+            {% for value in READER_STATUSES %}
+                <option value="{{ value }}" {{ 'selected' if reader.account_status == value }}>{{ status_label(value) }}</option>
+            {% endfor %}
+        </select>
+        <div class="hint">{{ tr('«Бұғатталған» оқырман жүйеге кіре алмайды.', 'Заблокированный читатель не сможет войти.') }}</div>
+    </div>
+    <div class="form-actions full">
+        <button type="submit">💾 {{ tr('Сақтау', 'Сохранить') }}</button>
+        <a class="btn btn-teal" href="{{ url_for('loans') }}">⇄ {{ tr('Кітап беру', 'Выдать книгу') }}</a>
+    </div>
+</form>
+
+<div class="page-head">
+    <h2 style="margin:0">📖 {{ tr('Кітап беру тарихы', 'История выдач') }}</h2>
+    <form method="post" action="{{ url_for('clear_reader_history', reader_id=reader.id) }}"
+          data-confirm="{{ tr('Қайтарылған кітаптар тарихын жою керек пе? Қолдағы кітаптар сақталады.', 'Удалить историю возвращённых книг? Книги на руках останутся.') }}">
+        {{ csrf_field() }}
+        <button class="btn-secondary btn-sm">🧹 {{ tr('Тарихты тазарту', 'Очистить историю') }}</button>
+    </form>
+</div>
+<div class="tablewrap">
+<table>
+    <thead><tr>
+        <th>{{ tr('Кітап', 'Книга') }}</th><th>{{ tr('Берілген', 'Выдана') }}</th>
+        <th>{{ tr('Мерзімі', 'Срок') }}</th><th>{{ tr('Мәртебесі', 'Статус') }}</th><th></th>
+    </tr></thead>
+    <tbody>
+    {% for l in loans %}
+    <tr class="{{ 'late' if not l.returned_on and l.due_date < today.isoformat() }}">
+        <td>{{ l.title }}</td>
+        <td>{{ l.issued_on|fdate }}</td>
+        <td>{{ l.due_date|fdate }}</td>
+        <td>
+            {% if l.returned_on %}<span class="badge badge-green">{{ tr('Қайтарылды', 'Возвращена') }} {{ l.returned_on|fdate }}</span>
+            {% elif l.due_date < today.isoformat() %}<span class="badge badge-red">{{ tr('Мерзімі өткен', 'Просрочена') }}</span>
+            {% else %}<span class="badge badge-blue">{{ tr('Оқырманда', 'У читателя') }}</span>{% endif %}
+        </td>
+        <td>
+            {% if not l.returned_on %}
+            <div class="actions">
+                <form method="post" action="{{ url_for('extend_loan', loan_id=l.id) }}">{{ csrf_field() }}<button class="btn-light btn-sm">⏩ +7</button></form>
+                <form method="post" action="{{ url_for('return_book', loan_id=l.id) }}">{{ csrf_field() }}<button class="btn-success btn-sm">✓ {{ tr('Қайтару', 'Вернуть') }}</button></form>
+            </div>
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="muted">{{ tr('Тарих бос', 'История пуста') }}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

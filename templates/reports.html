@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ tr('Есептер', 'Отчёты') }}{% endblock %}
+{% block content %}
+<h1>📊 {{ tr('Есептер', 'Отчёты') }}</h1>
+
+<section class="panel">
+    <h2>⬇ {{ tr('Есептерді жүктеп алу', 'Скачать отчёты') }}</h2>
+    <div class="actions">
+        <a class="btn btn-danger" href="{{ url_for('export_overdue_excel') }}">⚠️ {{ tr('Мерзімі өткен', 'Просроченные') }} · Excel</a>
+        <a class="btn btn-danger" href="{{ url_for('export_overdue_pdf') }}">⚠️ {{ tr('Мерзімі өткен', 'Просроченные') }} · PDF</a>
+        <a class="btn" href="{{ url_for('export_loans_excel') }}">📚 {{ tr('Беру тарихы', 'История выдач') }} · Excel</a>
+        <a class="btn btn-success" href="{{ url_for('export_readers_excel') }}">👥 {{ tr('Оқырмандар', 'Читатели') }} · Excel</a>
+        <a class="btn btn-success" href="{{ url_for('export_books_excel') }}">📖 {{ tr('Кітаптар қоры', 'Книжный фонд') }} · Excel</a>
+        <a class="btn btn-teal" href="{{ url_for('export_books_pdf') }}">📄 {{ tr('Кітаптар қоры', 'Книжный фонд') }} · PDF</a>
+    </div>
+</section>
+
+<div class="grid-2">
+    <section>
+        <h2>{{ tr('Қор санаттар бойынша', 'Фонд по категориям') }}</h2>
+        <div class="tablewrap">
+        <table>
+            <thead><tr><th>{{ tr('Санаты', 'Категория') }}</th><th class="num">{{ tr('Атаулар', 'Названий') }}</th><th class="num">{{ tr('Дана', 'Экземпляров') }}</th></tr></thead>
+            <tbody>
+            {% for c in categories %}
+            <tr><td>{{ c.category }}</td><td class="num">{{ c.titles }}</td><td class="num">{{ c.amount }}</td></tr>
+            {% else %}
+            <tr><td colspan="3" class="muted">{{ tr('Мәлімет жоқ', 'Нет данных') }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </section>
+    <section>
+        <h2>{{ tr('Ең белсенді оқырмандар', 'Самые активные читатели') }}</h2>
+        <div class="tablewrap">
+        <table>
+            <thead><tr><th>{{ tr('Оқырман', 'Читатель') }}</th><th>{{ tr('Тобы', 'Группа') }}</th><th class="num">{{ tr('Кітап', 'Книг') }}</th></tr></thead>
+            <tbody>
+            {% for r in top_readers %}
+            <tr><td>{{ r.name }}</td><td>{{ r.group_name or '—' }}</td><td class="num">{{ r.times }}</td></tr>
+            {% else %}
+            <tr><td colspan="3" class="muted">{{ tr('Мәлімет жоқ', 'Нет данных') }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </section>
+</div>
+
+<h2>{{ tr('Соңғы қайтарылған кітаптар', 'Последние возвращённые книги') }}</h2>
+<div class="tablewrap">
+<table>
+    <thead><tr><th>{{ tr('Кітап', 'Книга') }}</th><th>{{ tr('Оқырман', 'Читатель') }}</th><th>{{ tr('Берілген', 'Выдана') }}</th><th>{{ tr('Қайтарылған', 'Возвращена') }}</th></tr></thead>
+    <tbody>
+    {% for x in returns %}
+    <tr>
+        <td>{{ x.title }}</td><td>{{ x.name }}</td><td>{{ x.issued_on|fdate }}</td>
+        <td>{{ x.returned_on|fdate }}{% if x.returned_on > x.due_date %} <span class="badge badge-amber">{{ tr('кешікті', 'с опозданием') }}</span>{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="muted">{{ tr('Мәлімет жоқ', 'Нет данных') }}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

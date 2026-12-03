@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ tr('Профиль', 'Профиль') }}{% endblock %}
+{% block content %}
+<h1>👤 {{ tr('Әкімші профилі', 'Профиль администратора') }}</h1>
+
+<div class="grid-2">
+    <section class="panel">
+        <h2>{{ tr('Аккаунт', 'Аккаунт') }}</h2>
+        <p>{{ tr('Логин', 'Логин') }}: <b>{{ admin.username }}</b></p>
+        <p>{{ tr('Рөлі', 'Роль') }}: {{ tr('Кітапханашы (әкімші)', 'Библиотекарь (администратор)') }}</p>
+        <p>{{ tr('Соңғы кіру', 'Последний вход') }}: {{ admin.last_login or '—' }}</p>
+        <a class="btn" href="{{ url_for('change_password') }}">🔐 {{ tr('Құпиясөзді өзгерту', 'Сменить пароль') }}</a>
+    </section>
+
+    <section class="panel">
+        <h2>💾 {{ tr('Резервтік көшірме', 'Резервные копии') }}</h2>
+        <p class="small muted">
+            {{ tr('Деректер базасының көшірмесі күн сайын backups/ бумасына автоматты түрде сақталады (соңғы 14 күн). Қосымша көшірмені флешкаға немесе бұлтқа сақтап отырыңыз.',
+                  'Копия базы данных автоматически сохраняется в папку backups/ каждый день (последние 14 дней). Дополнительно сохраняйте копию на флешку или в облако.') }}
+        </p>
+        <a class="btn btn-teal" href="{{ url_for('download_backup') }}">⬇ {{ tr('Қазір көшірме жүктеп алу', 'Скачать копию сейчас') }}</a>
+        {% if backups %}
+        <table style="margin-top:14px">
+            <thead><tr><th>{{ tr('Файл', 'Файл') }}</th><th>{{ tr('Уақыты', 'Время') }}</th><th class="num">КБ</th></tr></thead>
+            <tbody>
+            {% for b in backups %}<tr><td class="small">{{ b.name }}</td><td class="small">{{ b.time }}</td><td class="num small">{{ b.size }}</td></tr>{% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

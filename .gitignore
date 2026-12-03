@@ -1,0 +1,21 @@
+# Жеке деректер және құпиялар — GitHub-қа ЖҮКТЕЛМЕЙДІ
+# Личные данные и секреты — НЕ попадают в GitHub
+smart_library.db
+smart_library.db-*
+*.db
+.secret_key
+uploads/
+backups/
+logs/
+_backup_original/
+
+# Құжаттар мен жұмыс файлдары / Документы и рабочие файлы
+*.docx
+*.xlsx
+templates/Текстовый документ.txt
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc

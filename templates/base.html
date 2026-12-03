@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}{% endblock %} · Smart Library</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+{% macro navlink(endpoint, icon, label, badge=0, also=()) -%}
+    <a href="{{ url_for(endpoint) }}"
+       class="{{ 'active' if request.endpoint == endpoint or request.endpoint in also }}">
+        <span class="ico">{{ icon }}</span>{{ label }}
+        {%- if badge %}<span class="badge-count">{{ badge }}</span>{% endif %}
+    </a>
+{%- endmacro %}
+
+<header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-logo">📚</span>
+        <span><b>SMART LIBRARY</b><small>{{ tr('Колледж кітапханасы', 'Библиотека колледжа') }}</small></span>
+    </a>
+    <div class="topbar-right">
+        <div class="langs">
+            <a href="{{ url_for('language', lang='kk') }}" class="{{ 'active' if lang == 'kk' }}">ҚАЗ</a>
+            <a href="{{ url_for('language', lang='ru') }}" class="{{ 'active' if lang == 'ru' }}">РУС</a>
+        </div>
+        {% if current_user %}
+            <span class="user-chip">
+                👤 {{ current_user['name'] if current_role == 'reader' else current_user['username'] }}
+            </span>
+        {% endif %}
+        <button type="button" class="menu-btn" id="menuButton"
+                aria-label="{{ tr('Мәзір', 'Меню') }}" aria-expanded="false" aria-controls="mainNav">☰</button>
+    </div>
+</header>
+
+<div class="layout">
+    <nav class="sidebar" id="mainNav">
+        {% if current_role == 'admin' %}
+            {{ navlink('dashboard', '▦', tr('Басты бет', 'Главная')) }}
+            {{ navlink('books', '📚', tr('Кітаптар қоры', 'Книжный фонд'), also=('edit_book',)) }}
+            {{ navlink('loans', '⇄', tr('Беру / қайтару', 'Выдача / возврат')) }}
+            {{ navlink('readers', '👥', tr('Оқырмандар', 'Читатели'), also=('edit_reader',)) }}
+            {{ navlink('reader_requests', '📋', tr('Тіркелу өтінімдері', 'Заявки на регистрацию'), badge=pending_count) }}
+            {{ navlink('reports', '📊', tr('Есептер', 'Отчёты')) }}
+            {{ navlink('admin_reviews', '⭐', tr('Пікірлер', 'Отзывы')) }}
+            {{ navlink('catalog', '🔎', tr('Каталог (оқырман көрінісі)', 'Каталог (вид читателя)'), also=('book_detail',)) }}
+            <div class="nav-title">{{ tr('Аккаунт', 'Аккаунт') }}</div>
+            {{ navlink('profile', '👤', tr('Профиль және көшірме', 'Профиль и копии')) }}
+            {{ navlink('change_password', '🔐', tr('Құпиясөзді өзгерту', 'Сменить пароль')) }}
+            {{ navlink('logout', '⇥', tr('Шығу', 'Выйти')) }}
+        {% elif current_role == 'reader' %}
+            {{ navlink('reader_cabinet', '🏠', tr('Жеке кабинет', 'Личный кабинет')) }}
+            {{ navlink('catalog', '🔎', tr('Кітаптар каталогы', 'Каталог книг'), also=('book_detail',)) }}
+            <div class="nav-title">{{ tr('Аккаунт', 'Аккаунт') }}</div>
+            {{ navlink('reader_password', '🔐', tr('Құпиясөзді өзгерту', 'Сменить пароль')) }}
+            {{ navlink('logout', '⇥', tr('Шығу', 'Выйти')) }}
+        {% else %}
+            {{ navlink('welcome', '🏠', tr('Басты бет', 'Главная')) }}
+            {{ navlink('reader_login', '📖', tr('Оқырман ретінде кіру', 'Вход для читателя')) }}
+            {{ navlink('reader_register', '✍️', tr('Тіркелу', 'Регистрация')) }}
+            {{ navlink('login', '🔐', tr('Кітапханашыға кіру', 'Вход библиотекаря')) }}
+        {% endif %}
+    </nav>
+
+    <main>
+        {% if current_role == 'admin' and not current_user['password_changed'] %}
+            <div class="flash flash-warning">
+                ⚠️ {{ tr('Сіз әдепкі құпиясөзді қолданып отырсыз. Қауіпсіздік үшін оны', 'Вы используете пароль по умолчанию. Для безопасности') }}
+                <a href="{{ url_for('change_password') }}">{{ tr('қазір өзгертіңіз', 'смените его сейчас') }}</a>.
+            </div>
+        {% endif %}
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash flash-{{ category if category in ('success', 'error', 'warning') else 'info' }}" role="status">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<footer>Smart Library · {{ tr('Колледж кітапханасын басқару жүйесі', 'Система управления библиотекой колледжа') }} · {{ today.year }}</footer>
+
+<script>
+(function () {
+    const nav = document.getElementById("mainNav");
+    const button = document.getElementById("menuButton");
+    button.addEventListener("click", function () {
+        const open = nav.classList.toggle("open");
+        button.setAttribute("aria-expanded", open);
+        button.textContent = open ? "✕" : "☰";
+    });
+    // data-confirm="..." бар формаларды жіберер алдында сұрау
+    document.addEventListener("submit", function (event) {
+        const message = event.target.getAttribute("data-confirm");
+        if (message && !window.confirm(message)) {
+            event.preventDefault();
+        }
+    });
+})();
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "macros.html" import stars with context %}
+{% block title %}{{ tr('Жеке кабинет', 'Личный кабинет') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>👋 {{ tr('Қош келдіңіз', 'Здравствуйте') }}, {{ reader.name }}!</h1>
+    <a class="btn btn-teal" href="{{ url_for('catalog') }}">🔎 {{ tr('Кітап іздеу', 'Найти книгу') }}</a>
+</div>
+
+<section class="stats">
+    <div class="stat teal"><span>📖 {{ tr('Қолымдағы кітаптар', 'Книги на руках') }}</span><strong>{{ active|length }} / {{ max_loans }}</strong></div>
+    <div class="stat {{ 'alert' if overdue_count }}"><span>⚠️ {{ tr('Мерзімі өткен', 'Просрочено') }}</span><strong>{{ overdue_count }}</strong></div>
+    <div class="stat green"><span>✅ {{ tr('Оқып болған', 'Прочитано') }}</span><strong>{{ history|length }}</strong></div>
+    <div class="stat"><span>👤 {{ reader_type_label(reader.reader_type) }}</span><strong style="font-size:18px">{{ reader.group_name or '—' }}</strong></div>
+</section>
+
+<h2>📖 {{ tr('Менің кітаптарым', 'Мои книги') }}</h2>
+{% for loan in active %}
+    {% set cls = 'overdue' if loan.days_left is not none and loan.days_left < 0 else ('soon' if loan.days_left is not none and loan.days_left <= 3 else '') %}
+    <div class="loan-card {{ cls }}">
+        <div>
+            <h3>{{ loan.title }}</h3>
+            <div class="small muted">{{ loan.author or '' }}</div>
+            <div class="small">
+                {{ tr('Берілген күні', 'Выдана') }}: {{ loan.issued_on|fdate }} ·
+                {{ tr('Қайтару мерзімі', 'Вернуть до') }}: <b>{{ loan.due_date|fdate }}</b>
+            </div>
+        </div>
+        <div class="actions">
+            {% if cls == 'overdue' %}
+                <span class="badge badge-red">{{ tr('Мерзімі', 'Просрочено на') }} {{ -loan.days_left }} {{ tr('күнге өтті', 'дн.') }}</span>
+            {% elif loan.days_left == 0 %}
+                <span class="badge badge-amber">{{ tr('Бүгін қайтару керек', 'Вернуть сегодня') }}</span>
+            {% else %}
+                <span class="badge {{ 'badge-amber' if cls == 'soon' else 'badge-blue' }}">{{ tr('Қалды', 'Осталось') }}: {{ loan.days_left }} {{ tr('күн', 'дн.') }}</span>
+            {% endif %}
+            {% if loan.pdf_file %}
+                <a class="btn btn-teal btn-sm" href="{{ url_for('view_book_pdf', book_id=loan.book_id) }}" target="_blank" rel="noopener">📖 PDF</a>
+            {% endif %}
+        </div>
+    </div>
+{% else %}
+    <p class="muted">{{ tr('Қазір сізде кітапханадан алынған кітап жоқ.', 'Сейчас у вас нет книг из библиотеки.') }}</p>
+{% endfor %}
+
+{% if reviewable %}
+<h2>⭐ {{ tr('Оқыған кітаптарыңызды бағалаңыз', 'Оцените прочитанные книги') }}</h2>
+<div class="tablewrap">
+<table>
+    <thead><tr><th>{{ tr('Кітап', 'Книга') }}</th><th>{{ tr('Сіздің бағаңыз', 'Ваша оценка') }}</th><th></th></tr></thead>
+    <tbody>
+    {% for b in reviewable %}
+    <tr>
+        <td><div class="cell-title">{{ b.title }}</div><div class="small muted">{{ b.author or '' }}</div></td>
+        <td>{% if b.rating %}{{ stars(b.rating) }}{% if b.comment %}<div class="small muted">{{ b.comment|truncate(80) }}</div>{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td><a class="btn btn-light btn-sm" href="{{ url_for('book_detail', book_id=b.id) }}">{{ tr('Пікір жазу', 'Оставить отзыв') if not b.rating else tr('Өзгерту', 'Изменить') }}</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endif %}
+
+<h2>🕘 {{ tr('Оқу тарихы', 'История чтения') }}</h2>
+<div class="tablewrap">
+<table>
+    <thead><tr><th>{{ tr('Кітап', 'Книга') }}</th><th>{{ tr('Берілген', 'Выдана') }}</th><th>{{ tr('Қайтарылған', 'Возвращена') }}</th></tr></thead>
+    <tbody>
+    {% for h in history %}
+    <tr><td>{{ h.title }}</td><td>{{ h.issued_on|fdate }}</td><td>{{ h.returned_on|fdate }}</td></tr>
+    {% else %}
+    <tr><td colspan="3" class="muted">{{ tr('Тарих бос', 'История пуста') }}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+
+<section class="panel">
+    <h3>👤 {{ tr('Менің деректерім', 'Мои данные') }}</h3>
+    <p class="small">
+        {{ tr('Логин', 'Логин') }}: <b>{{ reader.username }}</b> ·
+        {{ tr('Телефон', 'Телефон') }}: {{ reader.phone or '—' }} ·
+        {{ tr('Тобы / бөлімі', 'Группа / отдел') }}: {{ reader.group_name or '—' }}
+    </p>
+    <p class="small muted">{{ tr('Деректерді өзгерту үшін кітапханашыға хабарласыңыз.', 'Чтобы изменить данные, обратитесь к библиотекарю.') }}
+        <a href="{{ url_for('reader_password') }}">{{ tr('Құпиясөзді өзгерту', 'Сменить пароль') }}</a></p>
+</section>
+{% endblock %}

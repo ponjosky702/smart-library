@@ -1,0 +1,25 @@
+{% extends "auth_base.html" %}
+{% block title %}{{ tr('Қош келдіңіз', 'Добро пожаловать') }}{% endblock %}
+{% block card_class %}wide{% endblock %}
+{% block content %}
+<h1>📚 SMART LIBRARY</h1>
+<p class="subtitle">{{ tr('Колледж кітапханасының электронды жүйесі', 'Электронная система библиотеки колледжа') }}</p>
+
+<div class="welcome-stats">
+    <div><strong>{{ stats.titles }}</strong><span>{{ tr('кітап атауы', 'названий книг') }}</span></div>
+    <div><strong>{{ stats.copies }}</strong><span>{{ tr('дана', 'экземпляров') }}</span></div>
+    <div><strong>{{ stats.ebooks }}</strong><span>{{ tr('электронды кітап', 'электронных книг') }}</span></div>
+</div>
+
+<div class="auth-choice">
+    {% if current_role == 'admin' %}
+        <a class="btn" href="{{ url_for('dashboard') }}">▦ {{ tr('Басқару панеліне өту', 'Перейти в панель управления') }}</a>
+    {% elif current_role == 'reader' %}
+        <a class="btn btn-teal" href="{{ url_for('reader_cabinet') }}">🏠 {{ tr('Жеке кабинетке өту', 'Перейти в личный кабинет') }}</a>
+    {% else %}
+        <a class="btn btn-teal" href="{{ url_for('reader_login') }}">📖 {{ tr('Оқырман ретінде кіру', 'Войти как читатель') }}</a>
+        <a class="btn btn-light" href="{{ url_for('reader_register') }}">✍️ {{ tr('Оқырман ретінде тіркелу', 'Зарегистрироваться') }}</a>
+        <a class="btn" href="{{ url_for('login') }}">🔐 {{ tr('Кітапханашы (әкімші) кіруі', 'Вход для библиотекаря') }}</a>
+    {% endif %}
+</div>
+{% endblock %}

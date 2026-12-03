@@ -1,0 +1,30 @@
+{% extends "auth_base.html" %}
+{% from "macros.html" import reader_fields with context %}
+{% block title %}{{ tr('Тіркелу', 'Регистрация') }}{% endblock %}
+{% block card_class %}wide{% endblock %}
+{% block content %}
+<h1>✍️ {{ tr('Оқырманды тіркеу', 'Регистрация читателя') }}</h1>
+
+{% if success %}
+    <div class="flash flash-success">
+        {{ tr('Өтініміңіз жіберілді! Кітапханашы мақұлдағаннан кейін жүйеге кіре аласыз.', 'Заявка отправлена! Войти можно будет после подтверждения библиотекарем.') }}
+    </div>
+    <a class="btn btn-teal btn-block" href="{{ url_for('reader_login') }}">{{ tr('Кіру бетіне өту', 'Перейти ко входу') }}</a>
+{% else %}
+    <p class="subtitle">{{ tr('Тіркелгеннен кейін кітапханашы аккаунтыңызды мақұлдайды.', 'После регистрации библиотекарь подтвердит ваш аккаунт.') }}</p>
+
+    {% for error in errors or [] %}<div class="flash flash-error">{{ error }}</div>{% endfor %}
+
+    <form method="post">
+        {{ csrf_field() }}
+        {{ reader_fields(form, show_confirm=True) }}
+        <button type="submit" class="btn-teal btn-block">{{ tr('Тіркелу', 'Зарегистрироваться') }}</button>
+    </form>
+{% endif %}
+
+<div class="auth-links">
+    {{ tr('Аккаунтыңыз бар ма?', 'Уже есть аккаунт?') }}
+    <a href="{{ url_for('reader_login') }}">{{ tr('Кіру', 'Войти') }}</a>
+    <br><a href="{{ url_for('welcome') }}">← {{ tr('Басты бет', 'На главную') }}</a>
+</div>
+{% endblock %}

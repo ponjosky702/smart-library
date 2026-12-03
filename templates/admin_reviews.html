@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "macros.html" import stars with context %}
+{% block title %}{{ tr('Оқырман пікірлері', 'Отзывы читателей') }}{% endblock %}
+{% block content %}
+<h1>⭐ {{ tr('Оқырман пікірлері', 'Отзывы читателей') }}</h1>
+
+<div class="tablewrap">
+<table>
+    <thead><tr>
+        <th>{{ tr('Кітап', 'Книга') }}</th><th>{{ tr('Оқырман', 'Читатель') }}</th>
+        <th>{{ tr('Баға', 'Оценка') }}</th><th>{{ tr('Пікір', 'Отзыв') }}</th>
+        <th>{{ tr('Күні', 'Дата') }}</th><th></th>
+    </tr></thead>
+    <tbody>
+    {% for r in reviews %}
+    <tr>
+        <td class="cell-title"><a href="{{ url_for('book_detail', book_id=r.book_id) }}">{{ r.book_title }}</a></td>
+        <td>{{ r.reader_name }}</td>
+        <td>{{ stars(r.rating) }}</td>
+        <td>{{ r.comment or '—' }}</td>
+        <td class="nowrap">{{ r.created_at|fdate }}</td>
+        <td>
+            <form method="post" action="{{ url_for('delete_review', review_id=r.id) }}"
+                  data-confirm="{{ tr('Пікірді жою керек пе?', 'Удалить отзыв?') }}">
+                {{ csrf_field() }}<button class="btn-danger btn-sm" title="{{ tr('Жою', 'Удалить') }}">🗑</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="muted">{{ tr('Әзірге пікір жоқ.', 'Отзывов пока нет.') }}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}
