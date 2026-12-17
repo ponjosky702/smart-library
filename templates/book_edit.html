@@ -30,6 +30,9 @@
         <input type="number" id="b-qty" name="quantity" value="{{ book.quantity }}" min="{{ [1, book.on_loan]|max }}" max="10000" required>
         {% if book.on_loan %}<div class="hint">{{ tr('Қазір оқырмандарда', 'Сейчас у читателей') }}: {{ book.on_loan }}</div>{% endif %}
     </div>
+    <div class="field full">
+        <label class="check"><input type="checkbox" name="is_textbook" value="1" {{ 'checked' if book.is_textbook }}> {{ tr('Оқулық (сабаққа беріледі, оқырмандар рейтингіне есептелмейді)', 'Учебник (выдаётся для уроков, не идёт в рейтинг читателей)') }}</label>
+    </div>
     <div class="form-actions full">
         <button type="submit">💾 {{ tr('Сақтау', 'Сохранить') }}</button>
         <a class="btn btn-secondary" href="{{ url_for('books') }}">{{ tr('Болдырмау', 'Отмена') }}</a>

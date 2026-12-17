@@ -251,6 +251,7 @@ def init_db():
         _add_column(con, "readers", "password_hash", "TEXT")
         _add_column(con, "readers", "account_status", "TEXT DEFAULT 'pending'")
         _add_column(con, "books", "pdf_file", "TEXT")
+        _add_column(con, "books", "is_textbook", "INTEGER DEFAULT 0")
         _add_column(con, "admins", "last_login", "TEXT")
         _add_column(con, "admins", "password_changed", "INTEGER DEFAULT 0")
 
@@ -604,7 +605,8 @@ def read_book_form(form, min_quantity=1):
         errors.append(tr(f"Дана саны {min_quantity}-ден кем болмауы керек: сонша кітап қазір оқырмандарда.",
                          f"Количество не может быть меньше {min_quantity}: столько книг сейчас у читателей."))
     data = {"title": title, "author": author, "category": category,
-            "year": year, "quantity": quantity}
+            "year": year, "quantity": quantity,
+            "is_textbook": 1 if form.get("is_textbook") else 0}
     return data, errors
 
 
@@ -658,6 +660,8 @@ def top_readers(limit=10):
     return db().execute("""
         SELECT readers.id, readers.name, readers.group_name, COUNT(*) AS times
         FROM loans JOIN readers ON readers.id = loans.reader_id
+        JOIN books ON books.id = loans.book_id
+        WHERE COALESCE(books.is_textbook, 0) = 0  -- lesson textbooks do not count
         GROUP BY readers.id
         ORDER BY times DESC, readers.name COLLATE NOCASE
         LIMIT ?
@@ -916,8 +920,9 @@ def books():
             flash_errors(errors)
         else:
             con.execute(
-                "INSERT INTO books(title, author, category, year, quantity) VALUES(?,?,?,?,?)",
-                (data["title"], data["author"], data["category"], data["year"], data["quantity"]),
+                "INSERT INTO books(title, author, category, year, quantity, is_textbook) VALUES(?,?,?,?,?,?)",
+                (data["title"], data["author"], data["category"], data["year"], data["quantity"],
+                 data["is_textbook"]),
             )
             con.commit()
             log.info("Кітап қосылды: %s", data["title"])
@@ -949,10 +954,10 @@ def edit_book(book_id):
             return render_template("book_edit.html", book={**dict(book), **data},
                                    categories=categories_list())
         db().execute("""
-            UPDATE books SET title = ?, author = ?, category = ?, year = ?, quantity = ?
+            UPDATE books SET title = ?, author = ?, category = ?, year = ?, quantity = ?, is_textbook = ?
             WHERE id = ?
         """, (data["title"], data["author"], data["category"], data["year"],
-              data["quantity"], book_id))
+              data["quantity"], data["is_textbook"], book_id))
         db().commit()
         log.info("Кітап өзгертілді: #%s %s", book_id, data["title"])
         flash(tr("Кітап туралы мәлімет сақталды.", "Данные книги сохранены."), "success")
