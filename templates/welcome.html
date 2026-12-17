@@ -21,7 +21,7 @@
     {% if current_role == 'admin' %}
         <a class="btn" href="{{ url_for('dashboard') }}">▦ {{ tr('Басқару панеліне өту', 'Перейти в панель управления') }}</a>
     {% elif current_role == 'reader' %}
-        <a class="btn btn-teal" href="{{ url_for('reader_cabinet') }}">🏠 {{ tr('Жеке кабинетке өту', 'Перейти в личный кабинет') }}</a>
+        <a class="btn btn-teal" href="{{ url_for('home') }}">🏠 {{ tr('Басты бетке өту', 'Перейти на главную') }}</a>
     {% else %}
         <a class="btn btn-teal" href="{{ url_for('reader_login') }}">📖 {{ tr('Оқырман ретінде кіру', 'Войти как читатель') }}</a>
         <a class="btn btn-light" href="{{ url_for('reader_register') }}">✍️ {{ tr('Оқырман ретінде тіркелу', 'Зарегистрироваться') }}</a>
@@ -32,23 +32,3 @@
 <footer class="muted">© {{ year }} МЖПК · Smart Library</footer>
 {% endblock %}
 
-{% block after_card %}
-<section class="auth-card welcome-ranking">
-    <h2>🏆 {{ tr('Үздік 10 оқырман', 'Топ-10 читателей') }}</h2>
-    <p class="muted small">{{ tr('Ең көп кітап оқығандар', 'Больше всех прочитали книг') }}</p>
-    <ol class="top-readers">
-        {% for r in top_readers %}
-        <li>
-            <span class="reader-rank">{{ loop.index }}</span>
-            <div class="reader-info">
-                <strong>{{ r.name }}</strong>
-                <div class="muted small">{{ r.group_name or '—' }}</div>
-            </div>
-            <span class="reader-count">{{ r.times }} {{ tr('кітап', 'книг') }}</span>
-        </li>
-        {% else %}
-        <li class="muted">{{ tr('Әзірге мәлімет жоқ', 'Пока нет данных') }}</li>
-        {% endfor %}
-    </ol>
-</section>
-{% endblock %}

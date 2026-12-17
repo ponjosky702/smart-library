@@ -3,6 +3,25 @@
           'Мангистауский высший педагогический колледж имени Мурын жырау Сенгирбекулы') }}
 {%- endmacro %}
 
+{% macro top_readers_list(top_readers) -%}
+<h2>🏆 {{ tr('Үздік 10 оқырман', 'Топ-10 читателей') }}</h2>
+<p class="muted small">{{ tr('Ең көп кітап оқығандар', 'Больше всех прочитали книг') }}</p>
+<ol class="top-readers">
+    {% for r in top_readers %}
+    <li>
+        <span class="reader-rank">{{ loop.index }}</span>
+        <div class="reader-info">
+            <strong>{{ r.name }}</strong>
+            <div class="muted small">{{ r.group_name or '—' }}</div>
+        </div>
+        <span class="reader-count">{{ r.times }} {{ tr('кітап', 'книг') }}</span>
+    </li>
+    {% else %}
+    <li class="muted">{{ tr('Әзірге мәлімет жоқ', 'Пока нет данных') }}</li>
+    {% endfor %}
+</ol>
+{%- endmacro %}
+
 {% macro pagination(pg, endpoint) -%}
     {% if pg.pages > 1 %}
     <nav class="pagination" aria-label="pagination">

@@ -679,20 +679,28 @@ def index():
     if g.role == "admin":
         return redirect(url_for("dashboard"))
     if g.role == "reader":
-        return redirect(url_for("reader_cabinet"))
+        return redirect(url_for("home"))
     return redirect(url_for("welcome"))
+
+
+def _public_stats():
+    return db().execute("""
+        SELECT (SELECT COUNT(*) FROM books) AS titles,
+               (SELECT COALESCE(SUM(quantity), 0) FROM books) AS copies,
+               (SELECT COUNT(*) FROM books WHERE pdf_file IS NOT NULL) AS ebooks
+    """).fetchone()
 
 
 @app.route("/welcome")
 @roles(PUBLIC)
 def welcome():
-    stats = db().execute("""
-        SELECT (SELECT COUNT(*) FROM books) AS titles,
-               (SELECT COALESCE(SUM(quantity), 0) FROM books) AS copies,
-               (SELECT COUNT(*) FROM books WHERE pdf_file IS NOT NULL) AS ebooks
-    """).fetchone()
-    return render_template("welcome.html", stats=stats,
-                           top_readers=top_readers(), year=date.today().year)
+    return render_template("welcome.html", stats=_public_stats(), year=date.today().year)
+
+
+@app.route("/home")
+@roles("admin", "reader")
+def home():
+    return render_template("home.html", stats=_public_stats(), top_readers=top_readers())
 
 
 @app.route("/language/<lang>")
@@ -767,7 +775,7 @@ def reader_login():
                 else:
                     start_session("reader", reader["id"])
                     log.info("Оқырман кірді: %s", reader["username"])
-                    return redirect(safe_next(request.args.get("next")) or url_for("reader_cabinet"))
+                    return redirect(safe_next(request.args.get("next")) or url_for("home"))
             else:
                 limiter.fail(key)
                 error = tr("Логин немесе құпиясөз қате.", "Неверный логин или пароль.")
@@ -902,7 +910,8 @@ def dashboard():
 
     return render_template("dashboard.html", stats=stats, monthly=monthly,
                            chart_max=chart_max, recent=recent,
-                           alerts=return_alerts(), top_books=top_books)
+                           alerts=return_alerts(), top_books=top_books,
+                           top_readers=top_readers())
 
 
 # ---------------------------------------------------------------------------

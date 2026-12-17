@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros.html" import top_readers_list with context %}
 {% block title %}{{ tr('Басты бет', 'Главная') }}{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -26,6 +27,10 @@
     <a href="{{ url_for('reader_requests') }}">{{ tr('Қарау', 'Посмотреть') }} →</a>
 </div>
 {% endif %}
+
+<section class="panel welcome-ranking">
+    {{ top_readers_list(top_readers) }}
+</section>
 
 <div class="grid-2">
     <section class="panel">

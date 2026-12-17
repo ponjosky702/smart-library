@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "macros.html" import college_name, top_readers_list with context %}
+{% block title %}{{ tr('Басты бет', 'Главная') }}{% endblock %}
+{% block content %}
+<section class="panel home-hero">
+    <img class="college-logo" src="{{ url_for('static', filename='college_logo.jpg') }}" alt="МЖПК">
+    <div class="home-college">{{ college_name() }}</div>
+    <h1>📚 SMART LIBRARY</h1>
+    <p class="muted">{{ tr('Колледж кітапханасының электронды жүйесі', 'Электронная система библиотеки колледжа') }}</p>
+    <div class="actions">
+        <a class="btn btn-teal" href="{{ url_for('catalog') }}">🔎 {{ tr('Кітап іздеу', 'Найти книгу') }}</a>
+        {% if current_role == 'reader' %}
+        <a class="btn btn-light" href="{{ url_for('reader_cabinet') }}">👤 {{ tr('Жеке кабинет', 'Личный кабинет') }}</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="stats">
+    <div class="stat"><span>📚 {{ tr('Кітап атаулары', 'Названий книг') }}</span><strong>{{ stats.titles }}</strong></div>
+    <div class="stat"><span>📦 {{ tr('Жалпы дана саны', 'Всего экземпляров') }}</span><strong>{{ stats.copies }}</strong></div>
+    <div class="stat teal"><span>💻 {{ tr('Электронды кітаптар', 'Электронные книги') }}</span><strong>{{ stats.ebooks }}</strong></div>
+</section>
+
+<section class="panel welcome-ranking">
+    {{ top_readers_list(top_readers) }}
+</section>
+{% endblock %}

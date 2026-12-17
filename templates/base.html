@@ -54,7 +54,8 @@
             {{ navlink('change_password', '🔐', tr('Құпиясөзді өзгерту', 'Сменить пароль')) }}
             {{ navlink('logout', '⇥', tr('Шығу', 'Выйти')) }}
         {% elif current_role == 'reader' %}
-            {{ navlink('reader_cabinet', '🏠', tr('Жеке кабинет', 'Личный кабинет')) }}
+            {{ navlink('home', '🏠', tr('Басты бет', 'Главная')) }}
+            {{ navlink('reader_cabinet', '👤', tr('Жеке кабинет', 'Личный кабинет')) }}
             {{ navlink('catalog', '🔎', tr('Кітаптар каталогы', 'Каталог книг'), also=('book_detail',)) }}
             <div class="nav-title">{{ tr('Аккаунт', 'Аккаунт') }}</div>
             {{ navlink('reader_password', '🔐', tr('Құпиясөзді өзгерту', 'Сменить пароль')) }}
