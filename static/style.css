@@ -75,7 +75,7 @@ h3 { margin: 0 0 10px; font-size: 16px; }
     letter-spacing: .3px;
 }
 
-.brand-logo { font-size: 26px; }
+.brand-logo { width: 34px; height: 34px; flex-shrink: 0; border: 2px solid #fff; border-radius: 50%; object-fit: cover; }
 .brand small { display: block; font-size: 12px; color: #cbd9e8; letter-spacing: 0; }
 
 .topbar-right { display: flex; align-items: center; gap: 10px; }
@@ -511,7 +511,28 @@ td.num, th.num { text-align: right; }
 }
 
 .auth-top { display: flex; justify-content: flex-end; padding: 16px 20px; }
-.auth-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px 16px 40px; }
+.auth-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 16px 40px; }
+
+.college-header {
+    max-width: 420px;
+    margin: 0 auto 16px;
+    text-align: center;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.college-logo {
+    display: block;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 12px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 4px 14px rgba(15, 43, 76, .22);
+}
 
 .auth-card {
     background: #fff;
@@ -530,10 +551,35 @@ td.num, th.num { text-align: right; }
 .auth-links a { display: inline-block; margin: 3px 8px; }
 .auth-choice { display: grid; gap: 12px; margin-top: 20px; }
 .auth-choice .btn { padding: 15px; font-size: 16px; }
+
+.auth-card.welcome-card { max-width: 620px; }
+.welcome-card .college-header { color: var(--navy); font-size: 16px; }
+.welcome-card .college-logo { width: 130px; height: 130px; }
+.welcome-divider { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
 .welcome-stats { display: flex; justify-content: center; gap: 22px; margin: 18px 0 4px; flex-wrap: wrap; }
 .welcome-stats div { text-align: center; }
 .welcome-stats strong { display: block; font-size: 24px; color: var(--navy); }
 .welcome-stats span { font-size: 12px; color: var(--muted); }
+.welcome-ranking h2 { margin-bottom: 2px; text-align: center; }
+.welcome-ranking p { margin: 0 0 10px; text-align: center; }
+.top-readers { list-style: none; margin: 0; padding: 0; }
+.top-readers li { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 4px; }
+.top-readers li + li { border-top: 1px solid var(--border); }
+.reader-rank {
+    flex: 0 0 32px;
+    line-height: 32px;
+    text-align: center;
+    border-radius: 50%;
+    background: #eef2f7;
+    color: var(--navy);
+    font-weight: 700;
+}
+.top-readers li:first-child .reader-rank { background: #f5b301; color: #fff; }
+.top-readers li:nth-child(2) .reader-rank { background: #9aa7b6; color: #fff; }
+.top-readers li:nth-child(3) .reader-rank { background: #c7793b; color: #fff; }
+.reader-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.reader-count { padding: 4px 10px; border-radius: 20px; background: #eef2f7; color: var(--navy); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.welcome-card footer { padding: 20px 0 0; }
 
 .error-code { font-size: 64px; font-weight: 700; color: var(--navy); margin: 0; text-align: center; }
 
@@ -541,7 +587,7 @@ td.num, th.num { text-align: right; }
 
 @media (max-width: 900px) {
     .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .grid-2 { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 768px) {
@@ -561,6 +607,9 @@ td.num, th.num { text-align: right; }
     .stat strong { font-size: 22px; }
     .toolbar select { flex: 1 1 140px; }
     .auth-card { padding: 24px 20px; }
+    .welcome-card .college-logo { width: 100px; height: 100px; }
+    .welcome-card .college-header { font-size: 14px; }
+    .auth-choice .btn { white-space: normal; text-align: center; }
     .bars { gap: 6px; }
     .bar-labels { gap: 6px; }
 }

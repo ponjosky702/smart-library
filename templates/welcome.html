@@ -1,7 +1,13 @@
 {% extends "auth_base.html" %}
 {% block title %}{{ tr('Қош келдіңіз', 'Добро пожаловать') }}{% endblock %}
-{% block card_class %}wide{% endblock %}
+{% block college_header %}{% endblock %}
+{% block card_class %}wide welcome-card{% endblock %}
 {% block content %}
+<header class="college-header">
+    <img class="college-logo" src="{{ url_for('static', filename='college_logo.jpg') }}" alt="МЖПК">
+    {{ college_name() }}
+</header>
+<hr class="welcome-divider">
 <h1>📚 SMART LIBRARY</h1>
 <p class="subtitle">{{ tr('Колледж кітапханасының электронды жүйесі', 'Электронная система библиотеки колледжа') }}</p>
 
@@ -22,4 +28,24 @@
         <a class="btn" href="{{ url_for('login') }}">🔐 {{ tr('Кітапханашы (әкімші) кіруі', 'Вход для библиотекаря') }}</a>
     {% endif %}
 </div>
+
+<section class="welcome-ranking">
+    <h2>🏆 {{ tr('Үздік 10 оқырман', 'Топ-10 читателей') }}</h2>
+    <p class="muted small">{{ tr('Ең көп кітап оқығандар', 'Больше всех прочитали книг') }}</p>
+    <ol class="top-readers">
+        {% for r in top_readers %}
+        <li>
+            <span class="reader-rank">{{ loop.index }}</span>
+            <div class="reader-info">
+                <strong>{{ r.name }}</strong>
+                <div class="muted small">{{ r.group_name or '—' }}</div>
+            </div>
+            <span class="reader-count">{{ r.times }} {{ tr('кітап', 'книг') }}</span>
+        </li>
+        {% else %}
+        <li class="muted">{{ tr('Әзірге мәлімет жоқ', 'Пока нет данных') }}</li>
+        {% endfor %}
+    </ol>
+</section>
+<footer class="muted">© {{ year }} МЖПК · Smart Library</footer>
 {% endblock %}

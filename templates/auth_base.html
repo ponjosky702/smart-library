@@ -1,3 +1,4 @@
+{% from "macros.html" import college_name with context %}
 <!doctype html>
 <html lang="{{ lang }}">
 <head>
@@ -14,6 +15,12 @@
         </div>
     </div>
     <div class="auth-wrap">
+        {% block college_header %}
+        <header class="college-header">
+            <img class="college-logo" src="{{ url_for('static', filename='college_logo.jpg') }}" alt="МЖПК">
+            {{ college_name() }}
+        </header>
+        {% endblock %}
         <div class="auth-card {% block card_class %}{% endblock %}">
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% for category, message in messages %}

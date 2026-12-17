@@ -1,3 +1,8 @@
+{% macro college_name() -%}
+    {{ tr('Мұрын жырау Сеңгірбекұлы атындағы Маңғыстау жоғары педагогикалық колледжі',
+          'Мангистауский высший педагогический колледж имени Мурын жырау Сенгирбекулы') }}
+{%- endmacro %}
+
 {% macro pagination(pg, endpoint) -%}
     {% if pg.pages > 1 %}
     <nav class="pagination" aria-label="pagination">

@@ -654,6 +654,16 @@ def flash_errors(errors):
         flash(error, "error")
 
 
+def top_readers(limit=10):
+    return db().execute("""
+        SELECT readers.id, readers.name, readers.group_name, COUNT(*) AS times
+        FROM loans JOIN readers ON readers.id = loans.reader_id
+        GROUP BY readers.id
+        ORDER BY times DESC, readers.name COLLATE NOCASE
+        LIMIT ?
+    """, (limit,)).fetchall()
+
+
 # ---------------------------------------------------------------------------
 # Жалпы беттер / Общие страницы
 # ---------------------------------------------------------------------------
@@ -677,7 +687,8 @@ def welcome():
                (SELECT COALESCE(SUM(quantity), 0) FROM books) AS copies,
                (SELECT COUNT(*) FROM books WHERE pdf_file IS NOT NULL) AS ebooks
     """).fetchone()
-    return render_template("welcome.html", stats=stats)
+    return render_template("welcome.html", stats=stats,
+                           top_readers=top_readers(), year=date.today().year)
 
 
 @app.route("/language/<lang>")
@@ -1628,11 +1639,6 @@ def reports():
                SUM(quantity) AS amount
         FROM books GROUP BY 1 ORDER BY amount DESC
     """).fetchall()
-    top_readers = con.execute("""
-        SELECT readers.name, readers.group_name, COUNT(*) AS times
-        FROM loans JOIN readers ON readers.id = loans.reader_id
-        GROUP BY readers.id ORDER BY times DESC LIMIT 10
-    """).fetchall()
     recent_returns = con.execute("""
         SELECT loans.*, books.title, readers.name
         FROM loans JOIN books ON books.id = loans.book_id
@@ -1640,7 +1646,7 @@ def reports():
         WHERE returned_on IS NOT NULL ORDER BY returned_on DESC, loans.id DESC LIMIT 20
     """).fetchall()
     return render_template("reports.html", categories=by_category,
-                           top_readers=top_readers, returns=recent_returns)
+                           top_readers=top_readers(), returns=recent_returns)
 
 
 def _books_rows():
