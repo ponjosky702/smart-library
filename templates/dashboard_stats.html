@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "macros.html" import admin_tabs, dashboard_kpis with context %}
+{% block title %}{{ tr('📈 Статистика', '📈 Статистика') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>{{ self.title() }}</h1>
+</div>
+{{ admin_tabs() }}
+
+{{ dashboard_kpis(stats, full=True) }}
+
+<div class="grid-2">
+    <section class="panel">
+        <h2>📈 {{ tr('Соңғы 6 ай', 'Последние 6 месяцев') }}</h2>
+        <div class="bars" role="img" aria-label="{{ tr('Берілген және қайтарылған кітаптар', 'Выданные и возвращённые книги') }}">
+            {% for m in monthly %}
+            <div class="bar-group">
+                <div class="bar-pair">
+                    <div class="bar issued" style="height: {{ (m.issued / chart_max * 100)|round(1) }}%" title="{{ m.issued }}"><span>{{ m.issued }}</span></div>
+                    <div class="bar returned" style="height: {{ (m.returned / chart_max * 100)|round(1) }}%" title="{{ m.returned }}"><span>{{ m.returned }}</span></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="bar-labels">{% for m in monthly %}<div>{{ m.label }}</div>{% endfor %}</div>
+        <div class="legend">
+            <span><i style="background:#3b82f6"></i>{{ tr('Берілген', 'Выдано') }}</span>
+            <span><i style="background:#10b981"></i>{{ tr('Қайтарылған', 'Возвращено') }}</span>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>🏆 {{ tr('Ең көп оқылатын кітаптар', 'Самые популярные книги') }}</h2>
+        <div class="tablewrap">
+        <table>
+            <thead><tr><th>{{ tr('Кітап', 'Книга') }}</th><th>{{ tr('Авторы', 'Автор') }}</th><th class="num">{{ tr('Берілді', 'Выдач') }}</th></tr></thead>
+            <tbody>
+            {% for b in top_books %}
+            <tr><td class="cell-title"><a href="{{ url_for('book_detail', book_id=b.id) }}">{{ b.title }}</a></td><td>{{ b.author or '—' }}</td><td class="num">{{ b.times }}</td></tr>
+            {% else %}
+            <tr><td colspan="3" class="muted">{{ tr('Мәлімет жоқ', 'Нет данных') }}</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

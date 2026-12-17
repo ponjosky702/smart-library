@@ -3,6 +3,52 @@
           'Мангистауский высший педагогический колледж имени Мурын жырау Сенгирбекулы') }}
 {%- endmacro %}
 
+{% macro admin_tabs() -%}
+<nav class="tabs" aria-label="{{ tr('Кітапханашы панелі', 'Панель библиотекаря') }}">
+    {% for endpoint, label in [
+        ('dashboard', tr('▦ Шолу', '▦ Обзор')),
+        ('dashboard_alerts', tr('🔔 Ескертулер', '🔔 Напоминания')),
+        ('dashboard_stats', tr('📈 Статистика', '📈 Статистика')),
+        ('dashboard_activity', tr('🕘 Соңғы операциялар', '🕘 Последние операции')),
+        ('dashboard_top', tr('🏆 Үздік оқырмандар', '🏆 Лучшие читатели'))
+    ] %}
+    <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} class="active" aria-current="page"{% endif %}>
+        {{ label }}
+        {% if endpoint == 'dashboard_alerts' and alerts_count %}
+            <span class="badge-count">{{ alerts_count }}</span>
+        {% endif %}
+    </a>
+    {% endfor %}
+</nav>
+<script>
+    // Keep the selected tab visible without moving the page vertically.
+    (() => {
+        const tabs = document.currentScript.previousElementSibling;
+        const active = tabs.querySelector('.active');
+        if (active && tabs.scrollWidth > tabs.clientWidth) {
+            tabs.scrollLeft = active.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - active.offsetWidth) / 2;
+        }
+    })();
+</script>
+{%- endmacro %}
+
+{% macro dashboard_kpis(stats, full=False) -%}
+<section class="stats">
+    <a class="stat" href="{{ url_for('books') }}"><span>📚 {{ tr('Кітап атаулары', 'Названий книг') }}</span><strong>{{ stats.titles }}</strong></a>
+    {% if full %}
+        <a class="stat" href="{{ url_for('books') }}"><span>📦 {{ tr('Жалпы дана саны', 'Всего экземпляров') }}</span><strong>{{ stats.copies }}</strong></a>
+    {% endif %}
+    <div class="stat green"><span>✅ {{ tr('Қолда бар', 'В наличии') }}</span><strong>{{ stats.available }}</strong></div>
+    <a class="stat teal" href="{{ url_for('loans') }}"><span>📖 {{ tr('Оқырмандарда', 'У читателей') }}</span><strong>{{ stats.loaned }}</strong></a>
+    <a class="stat alert" href="{{ url_for('loans', show='overdue') }}"><span>⚠️ {{ tr('Мерзімі өткен', 'Просрочено') }}</span><strong>{{ stats.overdue }}</strong></a>
+    {% if full %}
+        <a class="stat" href="{{ url_for('readers') }}"><span>👥 {{ tr('Белсенді оқырмандар', 'Активные читатели') }}</span><strong>{{ stats.readers }}</strong></a>
+        <a class="stat" href="{{ url_for('readers', reader_type='Студент') }}"><span>🎓 {{ tr('Студенттер', 'Студенты') }}</span><strong>{{ stats.students }}</strong></a>
+        <a class="stat" href="{{ url_for('readers', reader_type='Оқытушы') }}"><span>👨‍🏫 {{ tr('Оқытушылар', 'Преподаватели') }}</span><strong>{{ stats.teachers }}</strong></a>
+    {% endif %}
+</section>
+{%- endmacro %}
+
 {% macro top_readers_list(top_readers) -%}
 <h2>🏆 {{ tr('Үздік 10 оқырман', 'Топ-10 читателей') }}</h2>
 <p class="muted small">{{ tr('Ең көп кітап оқығандар', 'Больше всех прочитали книг') }}</p>

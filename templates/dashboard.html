@@ -1,25 +1,36 @@
 {% extends "base.html" %}
-{% from "macros.html" import top_readers_list with context %}
+{% from "macros.html" import admin_tabs, college_name, dashboard_kpis with context %}
 {% block title %}{{ tr('Басты бет', 'Главная') }}{% endblock %}
+
+{% macro hub_card(endpoint, icon, title, description, count=None, warn=False) -%}
+<a class="hub-card" href="{{ url_for(endpoint) }}">
+    <div class="hub-card-head">
+        <span class="hub-icon" aria-hidden="true">{{ icon }}</span>
+        {% if count is not none %}
+            <span class="hub-count{% if warn and count > 0 %} warn{% endif %}">{{ count }}</span>
+        {% endif %}
+    </div>
+    <h3>{{ title }}</h3>
+    <div class="muted small">{{ description }}</div>
+</a>
+{%- endmacro %}
+
 {% block content %}
-<div class="page-head">
-    <h1>{{ tr('Басты бет', 'Главная') }}</h1>
+<section class="dash-hero">
+    <img class="college-logo" src="{{ url_for('static', filename='college_logo.jpg') }}" alt="">
+    <div class="dash-intro">
+        <div class="dash-college">{{ college_name() }}</div>
+        <h1>{{ tr('Кітапханашы панелі', 'Панель библиотекаря') }}</h1>
+        <time datetime="{{ today.isoformat() }}">{{ today|fdate }}</time>
+    </div>
     <div class="actions">
         <a class="btn btn-teal" href="{{ url_for('loans') }}">⇄ {{ tr('Кітап беру', 'Выдать книгу') }}</a>
         <a class="btn btn-light" href="{{ url_for('books') }}">＋ {{ tr('Кітап қосу', 'Добавить книгу') }}</a>
+        <a class="btn btn-light" href="{{ url_for('readers') }}">👥 {{ tr('Оқырман қосу', 'Добавить читателя') }}</a>
     </div>
-</div>
-
-<section class="stats">
-    <a class="stat" href="{{ url_for('books') }}"><span>📚 {{ tr('Кітап атаулары', 'Названий книг') }}</span><strong>{{ stats.titles }}</strong></a>
-    <a class="stat" href="{{ url_for('books') }}"><span>📦 {{ tr('Жалпы дана саны', 'Всего экземпляров') }}</span><strong>{{ stats.copies }}</strong></a>
-    <div class="stat green"><span>✅ {{ tr('Қолда бар', 'В наличии') }}</span><strong>{{ stats.available }}</strong></div>
-    <a class="stat teal" href="{{ url_for('loans') }}"><span>📖 {{ tr('Оқырмандарда', 'У читателей') }}</span><strong>{{ stats.loaned }}</strong></a>
-    <a class="stat alert" href="{{ url_for('loans', show='overdue') }}"><span>⚠️ {{ tr('Мерзімі өткен', 'Просрочено') }}</span><strong>{{ stats.overdue }}</strong></a>
-    <a class="stat" href="{{ url_for('readers') }}"><span>👥 {{ tr('Белсенді оқырмандар', 'Активные читатели') }}</span><strong>{{ stats.readers }}</strong></a>
-    <a class="stat" href="{{ url_for('readers', reader_type='Студент') }}"><span>🎓 {{ tr('Студенттер', 'Студенты') }}</span><strong>{{ stats.students }}</strong></a>
-    <a class="stat" href="{{ url_for('readers', reader_type='Оқытушы') }}"><span>👨‍🏫 {{ tr('Оқытушылар', 'Преподаватели') }}</span><strong>{{ stats.teachers }}</strong></a>
 </section>
+
+{{ admin_tabs() }}
 
 {% if pending_count %}
 <div class="flash flash-warning">
@@ -28,90 +39,33 @@
 </div>
 {% endif %}
 
-<section class="panel welcome-ranking">
-    {{ top_readers_list(top_readers) }}
-</section>
+{{ dashboard_kpis(stats) }}
 
-<div class="grid-2">
-    <section class="panel">
-        <h2>🔔 {{ tr('Қайтару мерзімі туралы ескертулер', 'Напоминания о сроках возврата') }}</h2>
-        {% for a in alerts[:10] %}
-            <div class="alert-item {{ a.kind }}">
-                <div>
-                    <b>{{ a.title }}</b><br>
-                    <span class="small">{{ a.name }}{% if a.group_name %} · {{ a.group_name }}{% endif %}{% if a.phone %} · 📞 {{ a.phone }}{% endif %}</span>
-                </div>
-                <div class="small nowrap"><b>{{ a.message }}</b><br>{{ a.due_date|fdate }}</div>
-            </div>
-        {% else %}
-            <p class="muted">✅ {{ tr('Жақын күндері қайтарылатын немесе мерзімі өткен кітап жоқ.', 'Нет просроченных книг и книг со сроком в ближайшие дни.') }}</p>
-        {% endfor %}
-        {% if alerts|length > 10 %}
-            <a href="{{ url_for('loans') }}">{{ tr('Барлығын көру', 'Показать все') }} ({{ alerts|length }}) →</a>
-        {% endif %}
-    </section>
-
-    <section class="panel">
-        <h2>📈 {{ tr('Соңғы 6 ай', 'Последние 6 месяцев') }}</h2>
-        <div class="bars" role="img" aria-label="{{ tr('Берілген және қайтарылған кітаптар', 'Выданные и возвращённые книги') }}">
-            {% for m in monthly %}
-            <div class="bar-group">
-                <div class="bar-pair">
-                    <div class="bar issued" style="height: {{ (m.issued / chart_max * 100)|round(1) }}%" title="{{ m.issued }}"><span>{{ m.issued }}</span></div>
-                    <div class="bar returned" style="height: {{ (m.returned / chart_max * 100)|round(1) }}%" title="{{ m.returned }}"><span>{{ m.returned }}</span></div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-        <div class="bar-labels">{% for m in monthly %}<div>{{ m.label }}</div>{% endfor %}</div>
-        <div class="legend">
-            <span><i style="background:#3b82f6"></i>{{ tr('Берілген', 'Выдано') }}</span>
-            <span><i style="background:#10b981"></i>{{ tr('Қайтарылған', 'Возвращено') }}</span>
-        </div>
-    </section>
+<h2>{{ tr('Бөлімдер', 'Разделы') }}</h2>
+<div class="hub-grid">
+    {{ hub_card('books', '📚', tr('Кітаптар қоры', 'Книжный фонд'),
+                tr('Кітап қосу, өңдеу, Excel-ден жүктеу', 'Добавление, правка, импорт из Excel'), stats.titles) }}
+    {{ hub_card('loans', '⇄', tr('Беру / қайтару', 'Выдача / возврат'),
+                tr('Кітап беру және қабылдау', 'Выдача и приём книг'), stats.loaned) }}
+    {{ hub_card('readers', '👥', tr('Оқырмандар', 'Читатели'),
+                tr('Студенттер мен оқытушылар', 'Студенты и преподаватели'), stats.readers) }}
+    {{ hub_card('reader_requests', '📋', tr('Тіркелу өтінімдері', 'Заявки на регистрацию'),
+                tr('Жаңа оқырмандарды мақұлдау', 'Подтверждение новых читателей'), pending_count, warn=True) }}
+    {{ hub_card('dashboard_alerts', '🔔', tr('Ескертулер', 'Напоминания'),
+                tr('Қайтару мерзімі жақын және өткен кітаптар', 'Скоро вернуть и просроченные'), alerts_count, warn=True) }}
+    {{ hub_card('dashboard_stats', '📈', tr('Статистика', 'Статистика'),
+                tr('6 айлық график және танымал кітаптар', 'График за 6 месяцев и популярные книги')) }}
+    {{ hub_card('dashboard_activity', '🕘', tr('Соңғы операциялар', 'Последние операции'),
+                tr('Соңғы беру мен қайтару', 'Последние выдачи и возвраты')) }}
+    {{ hub_card('dashboard_top', '🏆', tr('Үздік оқырмандар', 'Лучшие читатели'),
+                tr('Ең көп кітап оқыған 10 оқырман', '10 самых читающих')) }}
+    {{ hub_card('reports', '📊', tr('Есептер', 'Отчёты'),
+                tr('Excel және PDF есептер', 'Отчёты Excel и PDF')) }}
+    {{ hub_card('admin_reviews', '⭐', tr('Пікірлер', 'Отзывы'),
+                tr('Оқырмандардың бағалары', 'Оценки читателей')) }}
+    {{ hub_card('catalog', '🔎', tr('Каталог', 'Каталог'),
+                tr('Оқырман көрінісі', 'Вид для читателя')) }}
+    {{ hub_card('profile', '💾', tr('Профиль және көшірме', 'Профиль и копии'),
+                tr('Резервтік көшірме жүктеу', 'Скачать резервную копию')) }}
 </div>
-
-<h2>🕘 {{ tr('Соңғы операциялар', 'Последние операции') }}</h2>
-<div class="tablewrap">
-<table>
-    <thead><tr>
-        <th>{{ tr('Кітап', 'Книга') }}</th>
-        <th>{{ tr('Оқырман', 'Читатель') }}</th>
-        <th>{{ tr('Берілген күні', 'Дата выдачи') }}</th>
-        <th>{{ tr('Қайтару мерзімі', 'Срок возврата') }}</th>
-        <th>{{ tr('Мәртебесі', 'Статус') }}</th>
-    </tr></thead>
-    <tbody>
-    {% for x in recent %}
-    <tr>
-        <td>{{ x.title }}</td>
-        <td>{{ x.name }}</td>
-        <td>{{ x.issued_on|fdate }}</td>
-        <td>{{ x.due_date|fdate }}</td>
-        <td>
-            {% if x.returned_on %}<span class="badge badge-green">{{ tr('Қайтарылды', 'Возвращена') }} {{ x.returned_on|fdate }}</span>
-            {% elif x.due_date < today.isoformat() %}<span class="badge badge-red">{{ tr('Мерзімі өткен', 'Просрочена') }}</span>
-            {% else %}<span class="badge badge-blue">{{ tr('Оқырманда', 'У читателя') }}</span>{% endif %}
-        </td>
-    </tr>
-    {% else %}
-    <tr><td colspan="5" class="muted">{{ tr('Әзірге операция жоқ', 'Операций пока нет') }}</td></tr>
-    {% endfor %}
-    </tbody>
-</table>
-</div>
-
-{% if top_books %}
-<h2>🏆 {{ tr('Ең көп оқылатын кітаптар', 'Самые популярные книги') }}</h2>
-<div class="tablewrap">
-<table>
-    <thead><tr><th>{{ tr('Кітап', 'Книга') }}</th><th>{{ tr('Авторы', 'Автор') }}</th><th class="num">{{ tr('Берілді', 'Выдач') }}</th></tr></thead>
-    <tbody>
-    {% for b in top_books %}
-    <tr><td class="cell-title"><a href="{{ url_for('book_detail', book_id=b.id) }}">{{ b.title }}</a></td><td>{{ b.author or '—' }}</td><td class="num">{{ b.times }}</td></tr>
-    {% endfor %}
-    </tbody>
-</table>
-</div>
-{% endif %}
 {% endblock %}

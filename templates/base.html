@@ -41,7 +41,8 @@
 <div class="layout">
     <nav class="sidebar" id="mainNav">
         {% if current_role == 'admin' %}
-            {{ navlink('dashboard', '▦', tr('Басты бет', 'Главная')) }}
+            {{ navlink('dashboard', '▦', tr('Басты бет', 'Главная'),
+                       also=('dashboard_alerts', 'dashboard_stats', 'dashboard_activity', 'dashboard_top')) }}
             {{ navlink('books', '📚', tr('Кітаптар қоры', 'Книжный фонд'), also=('edit_book',)) }}
             {{ navlink('loans', '⇄', tr('Беру / қайтару', 'Выдача / возврат')) }}
             {{ navlink('readers', '👥', tr('Оқырмандар', 'Читатели'), also=('edit_reader',)) }}

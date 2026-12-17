@@ -857,12 +857,10 @@ def return_alerts():
     return alerts
 
 
-@app.route("/dashboard")
-@roles("admin")
-def dashboard():
+def _dashboard_stats():
     con = db()
     today = date.today().isoformat()
-    stats = con.execute("""
+    return con.execute("""
         SELECT
           (SELECT COUNT(*) FROM books) AS titles,
           (SELECT COALESCE(SUM(quantity), 0) FROM books) AS copies,
@@ -878,6 +876,9 @@ def dashboard():
            FROM books b) AS available
     """, (today,)).fetchone()
 
+
+def _monthly_chart():
+    con = db()
     months = last_months(6)
     issued = dict(con.execute("""
         SELECT strftime('%Y-%m', issued_on), COUNT(*) FROM loans
@@ -894,24 +895,56 @@ def dashboard():
         "returned": returned.get(m, 0),
     } for m in months]
     chart_max = max([1] + [x["issued"] for x in monthly] + [x["returned"] for x in monthly])
+    return monthly, chart_max
 
-    recent = con.execute("""
-        SELECT loans.*, books.title, readers.name
-        FROM loans
-        JOIN books ON books.id = loans.book_id
-        JOIN readers ON readers.id = loans.reader_id
-        ORDER BY loans.id DESC LIMIT 8
-    """).fetchall()
-    top_books = con.execute("""
+
+@app.route("/dashboard")
+@roles("admin")
+def dashboard():
+    return render_template("dashboard.html", stats=_dashboard_stats(),
+                           alerts_count=len(return_alerts()))
+
+
+@app.route("/dashboard/alerts")
+@roles("admin")
+def dashboard_alerts():
+    alerts = return_alerts()
+    return render_template("dashboard_alerts.html", alerts=alerts, alerts_count=len(alerts))
+
+
+@app.route("/dashboard/stats")
+@roles("admin")
+def dashboard_stats():
+    monthly, chart_max = _monthly_chart()
+    top_books = db().execute("""
         SELECT books.id, books.title, books.author, COUNT(*) AS times
         FROM loans JOIN books ON books.id = loans.book_id
         GROUP BY books.id ORDER BY times DESC, books.title LIMIT 5
     """).fetchall()
+    return render_template("dashboard_stats.html", stats=_dashboard_stats(),
+                           monthly=monthly, chart_max=chart_max, top_books=top_books,
+                           alerts_count=len(return_alerts()))
 
-    return render_template("dashboard.html", stats=stats, monthly=monthly,
-                           chart_max=chart_max, recent=recent,
-                           alerts=return_alerts(), top_books=top_books,
-                           top_readers=top_readers())
+
+@app.route("/dashboard/activity")
+@roles("admin")
+def dashboard_activity():
+    recent = db().execute("""
+        SELECT loans.*, books.title, readers.name
+        FROM loans
+        JOIN books ON books.id = loans.book_id
+        JOIN readers ON readers.id = loans.reader_id
+        ORDER BY loans.id DESC LIMIT 30
+    """).fetchall()
+    return render_template("dashboard_activity.html", recent=recent,
+                           alerts_count=len(return_alerts()))
+
+
+@app.route("/dashboard/top")
+@roles("admin")
+def dashboard_top():
+    return render_template("dashboard_top.html", top_readers=top_readers(),
+                           alerts_count=len(return_alerts()))
 
 
 # ---------------------------------------------------------------------------

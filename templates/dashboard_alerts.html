@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "macros.html" import admin_tabs with context %}
+{% block title %}{{ tr('🔔 Ескертулер', '🔔 Напоминания') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>{{ self.title() }}</h1>
+</div>
+{{ admin_tabs() }}
+
+<section class="panel dashboard-alerts">
+    {% for a in alerts %}
+        <div class="alert-item {{ a.kind }}">
+            <div>
+                <b>{{ a.title }}</b><br>
+                <span class="small">{{ a.name }}{% if a.group_name %} · {{ a.group_name }}{% endif %}{% if a.phone %} · 📞 {{ a.phone }}{% endif %}</span>
+            </div>
+            <div class="small nowrap"><b>{{ a.message }}</b><br>{{ a.due_date|fdate }}</div>
+        </div>
+    {% else %}
+        <p class="muted">✅ {{ tr('Жақын күндері қайтарылатын немесе мерзімі өткен кітап жоқ.', 'Нет просроченных книг и книг со сроком в ближайшие дни.') }}</p>
+    {% endfor %}
+</section>
+{% endblock %}

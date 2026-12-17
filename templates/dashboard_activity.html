@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "macros.html" import admin_tabs with context %}
+{% block title %}{{ tr('🕘 Соңғы операциялар', '🕘 Последние операции') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>{{ self.title() }}</h1>
+</div>
+{{ admin_tabs() }}
+
+<div class="tablewrap">
+<table>
+    <thead><tr>
+        <th>{{ tr('Кітап', 'Книга') }}</th>
+        <th>{{ tr('Оқырман', 'Читатель') }}</th>
+        <th>{{ tr('Берілген күні', 'Дата выдачи') }}</th>
+        <th>{{ tr('Қайтару мерзімі', 'Срок возврата') }}</th>
+        <th>{{ tr('Мәртебесі', 'Статус') }}</th>
+    </tr></thead>
+    <tbody>
+    {% for x in recent %}
+    <tr>
+        <td>{{ x.title }}</td>
+        <td>{{ x.name }}</td>
+        <td>{{ x.issued_on|fdate }}</td>
+        <td>{{ x.due_date|fdate }}</td>
+        <td>
+            {% if x.returned_on %}<span class="badge badge-green">{{ tr('Қайтарылды', 'Возвращена') }} {{ x.returned_on|fdate }}</span>
+            {% elif x.due_date < today.isoformat() %}<span class="badge badge-red">{{ tr('Мерзімі өткен', 'Просрочена') }}</span>
+            {% else %}<span class="badge badge-blue">{{ tr('Оқырманда', 'У читателя') }}</span>{% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="muted">{{ tr('Әзірге операция жоқ', 'Операций пока нет') }}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

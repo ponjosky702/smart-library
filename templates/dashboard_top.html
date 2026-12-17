@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "macros.html" import admin_tabs, top_readers_list with context %}
+{% block title %}{{ tr('🏆 Үздік оқырмандар', '🏆 Лучшие читатели') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h1>{{ self.title() }}</h1>
+</div>
+{{ admin_tabs() }}
+
+<section class="panel welcome-ranking">
+    {{ top_readers_list(top_readers) }}
+</section>
+<p class="muted center">{{ tr('Сабаққа берілетін оқулықтар есептелмейді.', 'Учебники для уроков не учитываются.') }}</p>
+{% endblock %}

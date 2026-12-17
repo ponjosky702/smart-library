@@ -630,3 +630,111 @@ td.num, th.num { text-align: right; }
 .home-hero h1 { margin-bottom: 4px; }
 .home-hero .actions { justify-content: center; margin-top: 12px; }
 .panel.welcome-ranking { max-width: 640px; margin-left: auto; margin-right: auto; }
+
+/* ---------- Admin hub / Басқару панелі ---------- */
+.tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: thin;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 6px;
+    margin-bottom: 18px;
+}
+
+.tabs a {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    color: var(--navy);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.tabs a:hover { background: #eef2f7; }
+.tabs a.active { background: var(--navy); color: #fff; }
+
+.dash-hero {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 28px;
+    margin-bottom: 18px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #123c69, var(--teal));
+    color: #fff;
+}
+
+.dash-hero .college-logo { flex: none; margin: 0; }
+.dash-intro { flex: 1 1 320px; font-size: 14px; }
+.dash-college { opacity: .85; }
+.dash-hero h1 { color: #fff; font-size: 26px; margin: 4px 0; }
+.dash-hero time { opacity: .8; }
+.dash-hero .actions { justify-content: flex-end; gap: 8px; }
+.dash-hero .btn-teal { background: #fff; color: var(--navy); font-weight: 600; }
+.dash-hero .btn-teal:hover { background: #eef2f7; }
+.dash-hero .btn-light {
+    background: rgba(255, 255, 255, .16);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, .35);
+}
+.dash-hero .btn-light:hover { background: rgba(255, 255, 255, .26); }
+
+.hub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 14px;
+}
+
+.hub-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 150ms, transform 150ms;
+}
+
+.hub-card:hover { border-color: var(--teal); transform: translateY(-2px); }
+.hub-card:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.hub-card-head { display: flex; align-items: center; justify-content: space-between; }
+.hub-card h3 { margin: 10px 0 4px; font-weight: 600; color: var(--navy); }
+.hub-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #eef2f7;
+    color: var(--navy);
+    font-size: 21px;
+}
+
+.hub-count {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #eef2f7;
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 600;
+}
+.hub-count.warn { background: var(--danger-bg); color: var(--danger); }
+.dashboard-alerts .alert-item { overflow-wrap: anywhere; }
+
+@media (max-width: 768px) {
+    .dash-hero { flex-direction: column; text-align: center; gap: 14px; }
+    .dash-hero .college-logo { width: 60px; height: 60px; }
+    .dash-intro { flex: auto; }
+    .dash-hero .actions { flex-direction: column; align-items: stretch; }
+    .dash-hero .btn { white-space: normal; }
+    .dashboard-alerts .alert-item { flex-direction: column; }
+    .dashboard-alerts .nowrap { white-space: normal; }
+}
