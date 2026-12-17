@@ -21,6 +21,7 @@
             {{ college_name() }}
         </header>
         {% endblock %}
+        <div class="auth-cards">
         <div class="auth-card {% block card_class %}{% endblock %}">
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% for category, message in messages %}
@@ -28,6 +29,8 @@
                 {% endfor %}
             {% endwith %}
             {% block content %}{% endblock %}
+        </div>
+        {% block after_card %}{% endblock %}
         </div>
     </div>
 </body>

@@ -552,7 +552,10 @@ td.num, th.num { text-align: right; }
 .auth-choice { display: grid; gap: 12px; margin-top: 20px; }
 .auth-choice .btn { padding: 15px; font-size: 16px; }
 
-.auth-card.welcome-card { max-width: 620px; }
+.auth-cards { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 20px; width: 100%; }
+.auth-cards > .auth-card { flex: 1 1 340px; }
+.auth-card.welcome-card { max-width: 560px; }
+.auth-card.welcome-ranking { max-width: 420px; }
 .welcome-card .college-header { color: var(--navy); font-size: 16px; }
 .welcome-card .college-logo { width: 130px; height: 130px; }
 .welcome-divider { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
@@ -560,7 +563,7 @@ td.num, th.num { text-align: right; }
 .welcome-stats div { text-align: center; }
 .welcome-stats strong { display: block; font-size: 24px; color: var(--navy); }
 .welcome-stats span { font-size: 12px; color: var(--muted); }
-.welcome-ranking h2 { margin-bottom: 2px; text-align: center; }
+.welcome-ranking h2 { margin-top: 0; margin-bottom: 2px; text-align: center; }
 .welcome-ranking p { margin: 0 0 10px; text-align: center; }
 .top-readers { list-style: none; margin: 0; padding: 0; }
 .top-readers li { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px 4px; }

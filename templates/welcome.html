@@ -29,7 +29,11 @@
     {% endif %}
 </div>
 
-<section class="welcome-ranking">
+<footer class="muted">© {{ year }} МЖПК · Smart Library</footer>
+{% endblock %}
+
+{% block after_card %}
+<section class="auth-card welcome-ranking">
     <h2>🏆 {{ tr('Үздік 10 оқырман', 'Топ-10 читателей') }}</h2>
     <p class="muted small">{{ tr('Ең көп кітап оқығандар', 'Больше всех прочитали книг') }}</p>
     <ol class="top-readers">
@@ -47,5 +51,4 @@
         {% endfor %}
     </ol>
 </section>
-<footer class="muted">© {{ year }} МЖПК · Smart Library</footer>
 {% endblock %}
